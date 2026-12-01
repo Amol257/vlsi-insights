@@ -121,6 +121,16 @@
 
 # ─── Clean URL Rewrites (Serving /pages/ files) ──────────────────────────────
 [[redirects]]
+  from = "/admin"
+  to = "/pages/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin.html"
+  to = "/pages/admin.html"
+  status = 200
+
+[[redirects]]
   from = "/cart"
   to = "/pages/cart.html"
   status = 200
