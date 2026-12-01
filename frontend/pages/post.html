@@ -22,6 +22,7 @@
   <!-- Supabase JS Client & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/site-cms.js"></script>
   <script src="js/blog-fallback.js"></script>
 
   <!-- Master Standardized Navbar & Footer CSS -->
@@ -1551,6 +1552,32 @@
       const tocList = document.getElementById('tocList');
       const relatedSection = document.getElementById('relatedPostsSection');
       const relatedGrid = document.getElementById('relatedPostsGrid');
+      let cloudBlogs = (window.VlsiCMS && typeof window.VlsiCMS.getCached === 'function')
+        ? window.VlsiCMS.getCached('blogs')
+        : [];
+
+      function getAllAvailableFallbackPosts() {
+        const merged = [];
+        const seen = new Set();
+        const addPosts = (list) => {
+          if (!Array.isArray(list)) return;
+          list.forEach(p => {
+            if (!p) return;
+            const key = String(p.slug || p.id || '');
+            if (!key || seen.has(key)) return;
+            seen.add(key);
+            merged.push(p);
+          });
+        };
+        addPosts(cloudBlogs);
+        try {
+          addPosts(JSON.parse(localStorage.getItem('vlsi_custom_blogs') || '[]'));
+        } catch(e) {}
+        if (Array.isArray(window.VLSI_FALLBACK_POSTS)) {
+          addPosts(window.VLSI_FALLBACK_POSTS);
+        }
+        return merged;
+      }
 
       // -----------------------------------------------------------------------
       // Utilities
@@ -1753,7 +1780,7 @@
               const catName = post.category || 'Technical Blogs';
               const excerpt = (post.excerpt && post.excerpt.rendered) || '';
               const date = post.date ? formatDate(post.date) : '';
-              const read = post.read_time || '6 min read';
+              const read = post.readTime || post.read_time || '6 min read';
               const link = `/blog/${post.slug || 'article-' + post.id}`;
 
               const card = document.createElement('article');
@@ -1798,6 +1825,21 @@
           return;
         }
 
+        if (window.VlsiCMS && typeof window.VlsiCMS.load === 'function') {
+          try {
+            const loadedBlogs = await window.VlsiCMS.load('blogs');
+            if (Array.isArray(loadedBlogs)) {
+              cloudBlogs = loadedBlogs;
+            }
+          } catch(e) {}
+        }
+
+        const matchedFallback = getAllAvailableFallbackPosts().find(p => p.slug === slug || String(p.id) === String(id));
+        if (matchedFallback) {
+          renderPost(matchedFallback);
+          return;
+        }
+
         try {
           const fetchUrl = id
             ? `${API_BASE}/posts/${encodeURIComponent(id)}?_embed`
@@ -1808,23 +1850,13 @@
           const data = await res.json();
           const post = Array.isArray(data) ? data[0] : data;
           if (!post) {
-            const fallbackPost = getAllAvailableFallbackPosts().find(p => p.slug === slug || String(p.id) === String(id));
-            if (fallbackPost) {
-              renderPost(fallbackPost);
-              return;
-            }
             show404();
             return;
           }
 
           renderPost(post);
         } catch(err) {
-          console.warn('WordPress API unreachable. Checking offline fallback catalog for slug:', slug, id, err.message);
-          const fallbackPost = getAllAvailableFallbackPosts().find(p => p.slug === slug || String(p.id) === String(id));
-          if (fallbackPost) {
-            renderPost(fallbackPost);
-            return;
-          }
+          console.warn('WordPress API unreachable. Article not found in offline/CMS catalog for slug:', slug, id, err.message);
           show404();
         }
       }
@@ -1848,7 +1880,7 @@
 
         // Category
         let catId = post.categories && post.categories[0];
-        let catName = 'Technical Blogs';
+        let catName = post.category || 'Technical Blogs';
         try {
           const terms = post._embedded && post._embedded['wp:term'];
           if (terms && terms[0] && terms[0][0] && terms[0][0].name) {
@@ -1859,7 +1891,7 @@
         categoryBadge.textContent = decodeHtml(catName);
 
         // Author
-        let author = 'VLSI Insights Team';
+        let author = post.authorName || 'VLSI Insights Team';
         try {
           const authors = post._embedded && post._embedded['author'];
           if (authors && authors[0] && authors[0].name) {

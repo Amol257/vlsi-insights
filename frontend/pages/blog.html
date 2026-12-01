@@ -18,6 +18,7 @@
   <!-- Supabase JS Client & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/site-cms.js"></script>
   <script src="js/blog-fallback.js"></script>
 
   <!-- Master Standardized Navbar & Footer CSS -->
@@ -1410,6 +1411,24 @@
       // Offline / Static Fallback Renderer
       // -----------------------------------------------------------------------
       let usingFallback = false;
+      let cloudBlogs = [];
+
+      function getCombinedArticles() {
+        let localBlogs = [];
+        try {
+          localBlogs = JSON.parse(localStorage.getItem('vlsi_custom_blogs') || '[]');
+        } catch(e) {}
+        const merged = [];
+        const seen = new Set();
+        [...cloudBlogs, ...localBlogs, ...(window.VLSI_FALLBACK_POSTS || [])].forEach(p => {
+          if (!p) return;
+          const k = String(p.slug || p.id || '');
+          if (k && seen.has(k)) return;
+          if (k) seen.add(k);
+          merged.push(p);
+        });
+        return merged;
+      }
 
       function renderFallbackArticles() {
         if (!grid) return;
@@ -1417,7 +1436,7 @@
         feedMessage.style.display = 'none';
         loadMoreWrap.style.display = 'none';
 
-        let customBlogs = []; { customBlogs = JSON.parse(localStorage.getItem('vlsi_custom_blogs') || '[]'); } catch(e) {} fallbackData = customBlogs.concat(window.VLSI_FALLBACK_POSTS || []); filtered = fallbackData;
+        let filtered = getCombinedArticles();
 
         if (currentCategory && currentCategory !== 'all') {
           const target = String(currentCategory).toLowerCase();
@@ -1690,6 +1709,15 @@
         if (window.lucide) lucide.createIcons();
         fetchCategories();
         fetchPosts(false);
+        if (window.VlsiCMS) {
+          cloudBlogs = window.VlsiCMS.getCached('blogs') || [];
+          window.VlsiCMS.load('blogs').then(list => {
+            if (Array.isArray(list)) {
+              cloudBlogs = list;
+              if (usingFallback) renderFallbackArticles();
+            }
+          });
+        }
       });
     })();
   </script>

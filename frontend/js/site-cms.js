@@ -252,6 +252,7 @@
     if (key === 'testimonials') return clone(DEFAULT_TESTIMONIALS);
     if (key === 'about_owner') return clone(DEFAULT_ABOUT_OWNER);
     if (key === 'about_company') return clone(DEFAULT_ABOUT_COMPANY);
+    if (key === 'blogs') return [];
     return {};
   }
 
@@ -259,6 +260,7 @@
     var def = getDefault(key);
     if (!data) return def;
     if (Array.isArray(def)) {
+      if (key === 'blogs') return Array.isArray(data) ? data : [];
       return Array.isArray(data) && data.length > 0 ? data : def;
     }
     return Object.assign({}, def, data);

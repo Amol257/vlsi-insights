@@ -1852,6 +1852,42 @@
         try { return JSON.parse(localStorage.getItem('vlsi_custom_blogs') || '[]'); } catch(e) { return []; }
       }
 
+      var blogsHydratedFromCloud = false;
+      function hydrateBlogsFromCloud() {
+        if (blogsHydratedFromCloud || !window.VlsiCMS || typeof window.VlsiCMS.load !== 'function') return;
+        blogsHydratedFromCloud = true;
+        window.VlsiCMS.load('blogs').then(function(cloudBlogs) {
+          if (!Array.isArray(cloudBlogs) || cloudBlogs.length === 0) return;
+          var localBlogs = getCustomBlogs();
+          var seen = {};
+          var merged = [];
+          cloudBlogs.concat(localBlogs).forEach(function(item) {
+            if (!item) return;
+            var key = String(item.slug || item.id || '');
+            if (!key || seen[key]) return;
+            seen[key] = true;
+            merged.push(item);
+          });
+          localStorage.setItem('vlsi_custom_blogs', JSON.stringify(merged));
+          loadDashboardData();
+        }).catch(function(err) {
+          console.warn('Cloud blogs load warning:', err);
+        });
+      }
+
+      function syncBlogsToCloud(blogs, actionLabel) {
+        if (!window.VlsiCMS || typeof window.VlsiCMS.save !== 'function') return;
+        window.VlsiCMS.save('blogs', blogs, activeAdminEmail).then(function(res) {
+          if (res && res.syncedToCloud) {
+            showToast((actionLabel || 'Blogs updated') + ' & synced to Supabase!');
+          } else if (res && res.error) {
+            console.warn('Cloud blog sync warning:', res.error);
+          }
+        }).catch(function(err) {
+          console.warn('Cloud blog sync error:', err);
+        });
+      }
+
       function showToast(msg) {
         var toast = document.getElementById('adminToast');
         var text = document.getElementById('adminToastMsg');
@@ -2088,6 +2124,7 @@
         renderAchieversTable(allAchievers);
         renderBlogsTable(blogs);
         renderAdminEmailsTable(admins);
+        hydrateBlogsFromCloud();
       }
 
       // Render Achievers Table
@@ -2381,6 +2418,7 @@
         var customBlogs = getCustomBlogs();
         customBlogs.unshift(newPost);
         localStorage.setItem('vlsi_custom_blogs', JSON.stringify(customBlogs));
+        syncBlogsToCloud(customBlogs, 'Blog Article Published');
 
         document.getElementById('formAddBlog').reset();
         uploadedBlogDataUrl = '';
@@ -2397,6 +2435,7 @@
         if (idx !== -1) {
           blogs.splice(idx, 1);
           localStorage.setItem('vlsi_custom_blogs', JSON.stringify(blogs));
+          syncBlogsToCloud(blogs, 'Blog article deleted');
         }
         loadDashboardData();
         showToast('Blog article deleted.');
