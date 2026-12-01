@@ -1,0 +1,33 @@
+name: Deploy VLSI Insights Frontend to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-hostinger.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Sync frontend/ to Hostinger /site/frontend/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy via FTPS to Hostinger
+        if: ${{ secrets.HOSTINGER_FTP_PASSWORD != '' }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftp.vlsiinsights.com
+          username: u988347718
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./frontend/
+          server-dir: /public_html/site/frontend/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/node_modules/**
