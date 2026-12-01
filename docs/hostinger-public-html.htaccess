@@ -1,0 +1,86 @@
+# ==============================================================================
+# Hostinger /domains/vlsiinsights.com/public_html/.htaccess
+# Routes vlsiinsights.com & www.vlsiinsights.com -> /site/frontend/
+# while keeping learn.vlsiinsights.com (/learn/) untouched.
+# ==============================================================================
+
+Options -Indexes
+ErrorDocument 404 /site/frontend/404.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Never intercept learn.vlsiinsights.com or /learn/*
+    RewriteCond %{HTTP_HOST} ^learn\. [NC,OR]
+    RewriteCond %{REQUEST_URI} ^/learn(/|$) [NC]
+    RewriteRule ^ - [L]
+
+    # 2. Block private repo folders if someone hits /site/* directly
+    RewriteRule ^site/(backend|docs|scripts|node_modules|\.git)(/|$) - [R=404,L,NC]
+
+    # 3. Force HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 4. Already rewritten into /site/frontend/
+    RewriteCond %{REQUEST_URI} ^/site/frontend/ [NC]
+    RewriteRule ^ - [L]
+
+    # 5. Asset & partial rewrites when referenced from /pages/ or /blog/
+    RewriteRule ^pages/(css|js|images|data|partials)/(.*)$ /site/frontend/$1/$2 [L]
+    RewriteRule ^blog/(css|js|images|data|partials)/(.*)$ /site/frontend/$1/$2 [L]
+    RewriteRule ^(css|js|images|data|partials)/(.*)$ /site/frontend/$1/$2 [L]
+
+    # 6. Homepage & clean page routes
+    RewriteRule ^$ /site/frontend/index.html [L]
+    RewriteRule ^pages/index\.html$ /site/frontend/index.html [L]
+
+    RewriteRule ^admin(\.html)?/?$ /site/frontend/pages/admin.html [L]
+    RewriteRule ^programs(\.html)?/?$ /site/frontend/pages/programs.html [L]
+    RewriteRule ^testimonials(\.html)?/?$ /site/frontend/pages/testimonials.html [L]
+    RewriteRule ^about-company(\.html)?/?$ /site/frontend/pages/about-company.html [L]
+    RewriteRule ^about-owner(\.html)?/?$ /site/frontend/pages/about-owner.html [L]
+    RewriteRule ^about/?$ /about-company [R=302,L]
+    RewriteRule ^cart(\.html)?/?$ /site/frontend/pages/cart.html [L]
+    RewriteRule ^login(\.html)?/?$ /site/frontend/pages/login.html [L]
+    RewriteRule ^auth/callback/?$ /site/frontend/pages/auth-callback.html [L]
+    RewriteRule ^auth-callback\.html$ /site/frontend/pages/auth-callback.html [L]
+    RewriteRule ^complete-profile(\.html)?/?$ /site/frontend/pages/complete-profile.html [L]
+    RewriteRule ^front-end-software(\.html)?/?$ /site/frontend/pages/front-end-software.html [L]
+    RewriteRule ^software/?$ /site/frontend/pages/front-end-software.html [L]
+    RewriteRule ^vlsi-designs(\.html)?/?$ /site/frontend/pages/vlsi-designs.html [L]
+    RewriteRule ^soc-verification(\.html)?/?$ /site/frontend/pages/soc-verification.html [L]
+    RewriteRule ^embedded-systems(\.html)?/?$ /site/frontend/pages/embedded-systems.html [L]
+    RewriteRule ^ai-models(\.html)?/?$ /site/frontend/pages/ai-models.html [L]
+    RewriteRule ^web-development(\.html)?/?$ /site/frontend/pages/web-development.html [L]
+    RewriteRule ^technical-training(\.html)?/?$ /site/frontend/pages/technical-training.html [L]
+    RewriteRule ^marketing-solutions?(\.html)?/?$ /site/frontend/pages/marketing-solutions.html [L]
+    RewriteRule ^solutions/?$ /marketing-solutions [R=302,L]
+    RewriteRule ^privacy-policy(\.html)?/?$ /site/frontend/pages/privacy-policy.html [L]
+    RewriteRule ^privacy/?$ /privacy-policy [R=301,L]
+    RewriteRule ^terms(\.html)?/?$ /site/frontend/pages/terms.html [L]
+    RewriteRule ^refund-policy(\.html)?/?$ /site/frontend/pages/refund-policy.html [L]
+    RewriteRule ^refunds/?$ /refund-policy [R=301,L]
+
+    # 7. Blog routing
+    RewriteRule ^technical-blogs(\.html)?/?$ /blog [R=301,L]
+    RewriteRule ^blogs?(\.html)?/?$ /site/frontend/pages/blog.html [L]
+    RewriteRule ^post(\.html)?/?$ /site/frontend/pages/post.html [L]
+    RewriteRule ^blog/([^/]+)/?$ /site/frontend/pages/post.html [L]
+
+    # 8. Serve any direct file inside /site/frontend/ (e.g. /pages/admin.html, /favicon.png, /sitemap.xml)
+    RewriteCond %{DOCUMENT_ROOT}/site/frontend%{REQUEST_URI} -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/site/frontend%{REQUEST_URI} -d
+    RewriteRule ^(.*)$ /site/frontend/$1 [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+    </FilesMatch>
+</IfModule>

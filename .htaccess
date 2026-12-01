@@ -1,0 +1,30 @@
+# ==============================================================================
+# VLSI Insights Repository Root Security & Rewrite Rules (Hostinger Apache)
+# Blocks direct web access to backend/, docs/, scripts/, .git/, and .env files.
+# ==============================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block internal directories and git metadata
+    RewriteCond %{REQUEST_URI} (\/\.(git|svn|hg|idea)) [NC]
+    RewriteRule ^ - [R=404,L]
+
+    RewriteRule ^(backend|docs|scripts|node_modules)(\/|$) - [R=404,L,NC]
+
+    # If deployed directly as web root (not inside /site/), serve frontend/
+    RewriteCond %{REQUEST_URI} !^/(frontend|learn)(/|$) [NC]
+    RewriteRule ^(.*)$ /frontend/$1 [L]
+</IfModule>
+
+<FilesMatch "(^\.env|\.sql$|\.md$|^\.git|\.log$|package(-lock)?\.json$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
