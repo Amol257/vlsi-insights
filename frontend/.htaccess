@@ -1,0 +1,75 @@
+# ==============================================================================
+# VLSI Insights (vlsiinsights.com) - Hostinger Apache / LiteSpeed Rules
+# ==============================================================================
+
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Do not touch LMS subdirectory if mounted under /learn
+    RewriteCond %{REQUEST_URI} ^/learn(/|$) [NC]
+    RewriteRule ^ - [L]
+
+    # Force HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Static asset rewrites for /pages/ and /blog/
+    RewriteRule ^pages/index\.html$ /index.html [L]
+    RewriteRule ^pages/css/(.*)$ /css/$1 [L]
+    RewriteRule ^pages/js/(.*)$ /js/$1 [L]
+    RewriteRule ^pages/images/(.*)$ /images/$1 [L]
+    RewriteRule ^blog/css/(.*)$ /css/$1 [L]
+    RewriteRule ^blog/js/(.*)$ /js/$1 [L]
+    RewriteRule ^blog/images/(.*)$ /images/$1 [L]
+
+    # Admin Console
+    RewriteRule ^admin(\.html)?/?$ /pages/admin.html [L]
+
+    # Clean URLs & root .html rewrites -> /pages/*.html
+    RewriteRule ^programs(\.html)?/?$ /pages/programs.html [L]
+    RewriteRule ^testimonials(\.html)?/?$ /pages/testimonials.html [L]
+    RewriteRule ^about-company(\.html)?/?$ /pages/about-company.html [L]
+    RewriteRule ^about-owner(\.html)?/?$ /pages/about-owner.html [L]
+    RewriteRule ^about/?$ /about-company [R=302,L]
+    RewriteRule ^cart(\.html)?/?$ /pages/cart.html [L]
+    RewriteRule ^login(\.html)?/?$ /pages/login.html [L]
+    RewriteRule ^auth/callback/?$ /pages/auth-callback.html [L]
+    RewriteRule ^auth-callback\.html$ /pages/auth-callback.html [L]
+    RewriteRule ^complete-profile(\.html)?/?$ /pages/complete-profile.html [L]
+    RewriteRule ^front-end-software(\.html)?/?$ /pages/front-end-software.html [L]
+    RewriteRule ^software/?$ /pages/front-end-software.html [L]
+    RewriteRule ^vlsi-designs(\.html)?/?$ /pages/vlsi-designs.html [L]
+    RewriteRule ^soc-verification(\.html)?/?$ /pages/soc-verification.html [L]
+    RewriteRule ^embedded-systems(\.html)?/?$ /pages/embedded-systems.html [L]
+    RewriteRule ^ai-models(\.html)?/?$ /pages/ai-models.html [L]
+    RewriteRule ^web-development(\.html)?/?$ /pages/web-development.html [L]
+    RewriteRule ^technical-training(\.html)?/?$ /pages/technical-training.html [L]
+    RewriteRule ^marketing-solutions?(\.html)?/?$ /pages/marketing-solutions.html [L]
+    RewriteRule ^solutions/?$ /marketing-solutions [R=302,L]
+    RewriteRule ^privacy-policy(\.html)?/?$ /pages/privacy-policy.html [L]
+    RewriteRule ^privacy/?$ /privacy-policy [R=301,L]
+    RewriteRule ^terms(\.html)?/?$ /pages/terms.html [L]
+    RewriteRule ^refund-policy(\.html)?/?$ /pages/refund-policy.html [L]
+    RewriteRule ^refunds/?$ /refund-policy [R=301,L]
+
+    # Blog routing
+    RewriteRule ^technical-blogs(\.html)?/?$ /blog [R=301,L]
+    RewriteRule ^blogs?(\.html)?/?$ /pages/blog.html [L]
+    RewriteRule ^post(\.html)?/?$ /pages/post.html [L]
+    RewriteRule ^blog/([^/]+)/?$ /pages/post.html [L]
+</IfModule>
+
+# Security & Cache-Control Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+    </FilesMatch>
+</IfModule>
