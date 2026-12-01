@@ -1066,6 +1066,7 @@
           <p class="card-subheading">Publish verified technical articles that immediately appear in the public Blog catalog.</p>
 
           <form id="formAddBlog" onsubmit="return handlePublishBlog(event);">
+            <input type="hidden" id="editingBlogId" value="">
             <div class="form-group">
               <label for="blogTitle" class="form-label">
                 <span>Article Title</span>
@@ -1133,10 +1134,13 @@
               <textarea id="blogContent" class="form-textarea" rows="7" placeholder="<p>Write your full article paragraphs here...</p>&#10;&#10;<h2>Technical Architecture</h2>&#10;<p>Provide deeper technical breakdown...</p>" required></textarea>
             </div>
 
-            <button type="submit" class="btn-submit-action">
-              <i data-lucide="send" style="width: 18px; height: 18px;"></i>
-              <span>Publish Article to Blog Catalog</span>
-            </button>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button type="submit" class="btn-submit-action" style="flex:1;">
+                <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+                <span id="blogSubmitBtnText">Publish Article to Blog Catalog</span>
+              </button>
+              <button type="button" id="btnCancelBlogEdit" onclick="cancelBlogEdit();" class="btn-view-site" style="display:none;padding:12px 16px;">Cancel Edit</button>
+            </div>
           </form>
         </div>
 
@@ -1879,9 +1883,10 @@
         if (!window.VlsiCMS || typeof window.VlsiCMS.save !== 'function') return;
         window.VlsiCMS.save('blogs', blogs, activeAdminEmail).then(function(res) {
           if (res && res.syncedToCloud) {
-            showToast((actionLabel || 'Blogs updated') + ' & synced to Supabase!');
+            showToast((actionLabel || 'Blogs updated') + ' & synced live for all visitors!');
           } else if (res && res.error) {
             console.warn('Cloud blog sync warning:', res.error);
+            showToast('Saved locally only — sign in with Google Admin account to sync live (' + res.error + ')');
           }
         }).catch(function(err) {
           console.warn('Cloud blog sync error:', err);
@@ -2166,17 +2171,23 @@
           return;
         }
 
+        var esc = (window.VlsiCMS && window.VlsiCMS.escapeHtml) ? window.VlsiCMS.escapeHtml : function(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
         var html = '';
         blogs.forEach(function(blog) {
+          var blogTitle = (blog.title && typeof blog.title === 'object' && blog.title.rendered) ? blog.title.rendered : (blog.title || 'Untitled');
+          var blogCover = blog.cover || (blog._embedded && blog._embedded['wp:featuredmedia'] && blog._embedded['wp:featuredmedia'][0] && blog._embedded['wp:featuredmedia'][0].source_url) || 'images/blogs/blog-1.png';
+          var blogCat = blog.category || 'Technical Blogs';
+          var viewHref = blog.slug ? ('post.html?slug=' + encodeURIComponent(blog.slug)) : ('post.html?id=' + encodeURIComponent(blog.id));
           var dateStr = new Date(blog.date || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
           html += '<tr>';
-          html += '  <td><img src="' + blog.cover + '" class="table-thumb" alt="' + blog.title + '"></td>';
-          html += '  <td><strong>' + blog.title + '</strong></td>';
-          html += '  <td><span class="admin-badge-pill">' + blog.category + '</span></td>';
-          html += '  <td style="color: var(--admin-text-mid);">' + dateStr + '</td>';
-          html += '  <td style="text-align: right;">';
-          html += '    <a href="post.html?id=' + blog.id + '" target="_blank" class="btn-view-site" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 6px;">View</a>';
-          html += '    <button type="button" class="btn-delete-row" data-delete-blog="' + blog.id + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>';
+          html += '  <td><img src="' + esc(blogCover) + '" class="table-thumb" alt="' + esc(blogTitle) + '"></td>';
+          html += '  <td><strong>' + esc(blogTitle) + '</strong></td>';
+          html += '  <td><span class="admin-badge-pill">' + esc(blogCat) + '</span></td>';
+          html += '  <td style="color: var(--admin-text-mid);">' + esc(dateStr) + '</td>';
+          html += '  <td style="text-align: right; white-space: nowrap;">';
+          html += '    <a href="' + viewHref + '" target="_blank" class="btn-view-site" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 6px;">View</a>';
+          html += '    <button type="button" class="btn-view-site" data-edit-blog="' + esc(blog.id) + '" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 6px;">Edit</button>';
+          html += '    <button type="button" class="btn-delete-row" data-delete-blog="' + esc(blog.id) + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>';
           html += '  </td>';
           html += '</tr>';
         });
@@ -2396,9 +2407,14 @@
           return false;
         }
 
-        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-        var newPost = {
-          id: 'custom_blog_' + Date.now(),
+        var editingId = ((document.getElementById('editingBlogId') || {}).value || '').trim();
+        var customBlogs = getCustomBlogs();
+        var existingIdx = editingId ? customBlogs.findIndex(function(b) { return b.id === editingId; }) : -1;
+        var existingPost = existingIdx !== -1 ? customBlogs[existingIdx] : null;
+        var slug = (existingPost && existingPost.slug) ? existingPost.slug : title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+
+        var postObj = {
+          id: existingPost ? existingPost.id : ('custom_blog_' + Date.now()),
           slug: slug,
           title: { rendered: title },
           excerpt: { rendered: excerpt },
@@ -2407,7 +2423,8 @@
           authorName: author,
           readTime: readTime,
           cover: cover,
-          date: new Date().toISOString(),
+          date: existingPost && existingPost.date ? existingPost.date : new Date().toISOString(),
+          updated_at: new Date().toISOString(),
           _embedded: {
             'wp:featuredmedia': [{ source_url: cover }],
             'author': [{ name: author }],
@@ -2415,17 +2432,68 @@
           }
         };
 
-        var customBlogs = getCustomBlogs();
-        customBlogs.unshift(newPost);
+        if (existingIdx !== -1) {
+          customBlogs[existingIdx] = postObj;
+        } else {
+          customBlogs.unshift(postObj);
+        }
         localStorage.setItem('vlsi_custom_blogs', JSON.stringify(customBlogs));
-        syncBlogsToCloud(customBlogs, 'Blog Article Published');
+        syncBlogsToCloud(customBlogs, existingIdx !== -1 ? 'Blog Article Updated' : 'Blog Article Published');
 
-        document.getElementById('formAddBlog').reset();
-        uploadedBlogDataUrl = '';
-        updateBlogPreview();
+        cancelBlogEdit();
         loadDashboardData();
-        showToast('Blog Article Published! It is now live in the Blog Catalog.');
+        showToast(existingIdx !== -1 ? 'Blog Article Updated!' : 'Blog Article Published! Syncing live...');
         return false;
+      };
+
+      window.editBlogItem = function(id) {
+        var blogs = getCustomBlogs();
+        var blog = blogs.find(function(b) { return b.id === id; });
+        if (!blog) return;
+        var editingEl = document.getElementById('editingBlogId');
+        var titleEl = document.getElementById('blogTitle');
+        var catEl = document.getElementById('blogCategory');
+        var authorEl = document.getElementById('blogAuthor');
+        var readEl = document.getElementById('blogReadTime');
+        var urlEl = document.getElementById('blogUrlInput');
+        var excerptEl = document.getElementById('blogExcerpt');
+        var contentEl = document.getElementById('blogContent');
+        var btnText = document.getElementById('blogSubmitBtnText');
+        var btnCancel = document.getElementById('btnCancelBlogEdit');
+
+        if (editingEl) editingEl.value = blog.id;
+        if (titleEl) titleEl.value = (blog.title && blog.title.rendered) ? blog.title.rendered : (blog.title || '');
+        if (catEl) catEl.value = blog.category || 'VLSI Design';
+        if (authorEl) authorEl.value = blog.authorName || 'VLSI Insights Technical Team';
+        if (readEl) readEl.value = blog.readTime || blog.read_time || '6 min read';
+        var coverVal = blog.cover || (blog._embedded && blog._embedded['wp:featuredmedia'] && blog._embedded['wp:featuredmedia'][0] && blog._embedded['wp:featuredmedia'][0].source_url) || '';
+        if (coverVal && coverVal.indexOf('data:') === 0) {
+          uploadedBlogDataUrl = coverVal;
+          if (urlEl) urlEl.value = '';
+        } else {
+          uploadedBlogDataUrl = '';
+          if (urlEl) urlEl.value = coverVal;
+        }
+        if (excerptEl) excerptEl.value = (blog.excerpt && blog.excerpt.rendered) ? blog.excerpt.rendered : (blog.excerpt || '');
+        if (contentEl) contentEl.value = (blog.content && blog.content.rendered) ? blog.content.rendered : (blog.content || '');
+        if (btnText) btnText.textContent = 'Save Blog Changes';
+        if (btnCancel) btnCancel.style.display = 'inline-flex';
+        updateBlogPreview();
+        var formEl = document.getElementById('formAddBlog');
+        if (formEl && formEl.scrollIntoView) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      window.cancelBlogEdit = function() {
+        var editingEl = document.getElementById('editingBlogId');
+        var formEl = document.getElementById('formAddBlog');
+        var btnText = document.getElementById('blogSubmitBtnText');
+        var btnCancel = document.getElementById('btnCancelBlogEdit');
+        if (editingEl) editingEl.value = '';
+        if (formEl) formEl.reset();
+        uploadedBlogDataUrl = '';
+        if (btnText) btnText.textContent = 'Publish Article to Blog Catalog';
+        if (btnCancel) btnCancel.style.display = 'none';
+        updateBlogPreview();
       };
 
       window.deleteBlogItem = function(id) {
@@ -2525,6 +2593,15 @@
           e.preventDefault();
           var id = btnAchiever.getAttribute('data-delete-achiever');
           if (id) deleteAchieverItem(id);
+          return;
+        }
+
+        // Blog Edit
+        var btnEditBlog = e.target.closest('button[data-edit-blog]');
+        if (btnEditBlog) {
+          e.preventDefault();
+          var editBlogId = btnEditBlog.getAttribute('data-edit-blog');
+          if (editBlogId) editBlogItem(editBlogId);
           return;
         }
 
