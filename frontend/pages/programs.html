@@ -22,6 +22,8 @@
   <!-- Supabase JS Client & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/default-programs.js"></script>
+  <script src="js/site-cms.js"></script>
   <script src="js/profiles.js"></script>
 
   <!-- Site-wide CSS -->
@@ -3536,7 +3538,7 @@
     const OFFER_DEADLINE = new Date(new Date().getFullYear(), 11, 31, 23, 59, 59);
 
       // Centralized Program Catalog
-    const programsData = [
+    let programsData = [
       // =========================================================================
       // 1. VLSI FRONTEND TRACK (PROMOTED ON TOP)
       // =========================================================================
@@ -4233,6 +4235,9 @@
     function renderPrograms() {
       if (!programCardsContainer) return;
       programCardsContainer.innerHTML = '';
+      if (programSelect) {
+        while (programSelect.options.length > 1) programSelect.remove(1);
+      }
 
       let renderedFrontendHeader = false;
       let renderedBackendHeader = false;
@@ -4362,7 +4367,29 @@
       // Refresh icons for dynamically added cards
       lucide.createIcons();
     }
-    renderPrograms();
+
+    function applyProgramsCms(list) {
+      if (Array.isArray(list) && list.length > 0) {
+        programsData = list;
+        renderPrograms();
+        const activePill = document.querySelector('.filter-pill.active');
+        if (activePill) activePill.click();
+      }
+    }
+
+    if (window.VlsiCMS) {
+      const cachedProgs = window.VlsiCMS.getCached('programs');
+      if (Array.isArray(cachedProgs) && cachedProgs.length > 0) programsData = cachedProgs;
+      renderPrograms();
+      window.VlsiCMS.load('programs').then(applyProgramsCms);
+      window.addEventListener('storage', function(e) {
+        if (e.key === window.VlsiCMS.STORAGE_PREFIX + 'programs') {
+          applyProgramsCms(window.VlsiCMS.getCached('programs'));
+        }
+      });
+    } else {
+      renderPrograms();
+    }
 
     // -------------------------------------------------------------------------
     // 4. PROGRAM FILTER PILL LOGIC (classList Toggle, No DOM Removal)

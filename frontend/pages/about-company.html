@@ -17,6 +17,7 @@
   <!-- Supabase JS Client & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/site-cms.js"></script>
 
   <style>
     /* -------------------------------------------------------------------------- */
@@ -1814,6 +1815,126 @@
     </a>
   </aside>
   <script src="js/main.js" defer></script>
+  <script>
+    (function() {
+      if (!window.VlsiCMS) return;
+      var esc = window.VlsiCMS.escapeHtml;
+      var PILLAR_ICONS = ['cpu', 'book-open', 'shield-check'];
+      var SERVICE_ICONS = ['cpu', 'microchip', 'brain', 'shield-check', 'trending-up', 'code-2'];
+
+      function applyAboutCompany(d) {
+        if (!d) return;
+        var el;
+        if ((el = document.querySelector('.company-hero .badge-pill span')) && d.heroBadge) el.textContent = d.heroBadge;
+        if ((el = document.querySelector('.company-hero__title')) && d.heroTitle) el.textContent = d.heroTitle;
+        if ((el = document.querySelector('.company-hero__subtitle')) && d.heroSubtitle) el.textContent = d.heroSubtitle;
+
+        if ((el = document.querySelector('.story-section .section-heading')) && d.storyHeading) el.textContent = d.storyHeading;
+        if ((el = document.querySelector('.story-paragraphs')) && Array.isArray(d.storyParagraphs) && d.storyParagraphs.length) {
+          el.innerHTML = d.storyParagraphs.map(function(p) { return '<p>' + esc(p) + '</p>'; }).join('');
+        }
+        if ((el = document.querySelector('.story-pillars')) && Array.isArray(d.pillars) && d.pillars.length) {
+          var headText = esc(d.pillarsHeading || 'Core Operational Focus');
+          el.innerHTML = '<h3 style="font-family:var(--font-display);font-weight:var(--weight-bold);font-size:var(--text-lg);color:var(--text-hi);margin-bottom:var(--space-2);">' + headText + '</h3>' +
+            d.pillars.map(function(p, idx) {
+              var icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+              return (
+                '<div class="story-pillar-item">' +
+                  '<span class="pillar-icon"><i data-lucide="' + icon + '"></i></span>' +
+                  '<div><h4 class="pillar-title">' + esc(p.title) + '</h4><p class="pillar-desc">' + esc(p.desc) + '</p></div>' +
+                '</div>'
+              );
+            }).join('');
+          if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons({ root: el });
+        }
+
+        if ((el = document.querySelector('.values-section .section-heading')) && d.valuesHeading) el.textContent = d.valuesHeading;
+        if ((el = document.querySelector('.values-grid')) && Array.isArray(d.values) && d.values.length) {
+          el.innerHTML = d.values.map(function(v) {
+            return (
+              '<div class="value-column">' +
+                '<div class="value-title-block"><h3 class="value-title">' + esc(v.title) + '</h3></div>' +
+                '<p class="value-body">' + esc(v.body) + '</p>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        if ((el = document.querySelector('.services-glance-section .section-heading')) && d.servicesHeading) el.textContent = d.servicesHeading;
+        if ((el = document.querySelector('.glance-grid')) && Array.isArray(d.services) && d.services.length) {
+          el.innerHTML = d.services.map(function(s, idx) {
+            var icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
+            return (
+              '<div class="glance-item">' +
+                '<div class="glance-icon"><i data-lucide="' + icon + '"></i></div>' +
+                '<h3 class="glance-title">' + esc(s.title) + '</h3>' +
+                '<p class="glance-desc">' + esc(s.desc) + '</p>' +
+              '</div>'
+            );
+          }).join('');
+          if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons({ root: el });
+        }
+
+        if ((el = document.querySelector('.team-section .section-heading')) && d.teamHeading) el.textContent = d.teamHeading;
+        if ((el = document.querySelector('.team-grid')) && Array.isArray(d.team) && d.team.length) {
+          var liSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.64 1.64 0 1 0 0 3.28 1.64 1.64 0 0 0 0-3.28z"/></svg>';
+          el.innerHTML = d.team.map(function(m) {
+            var initials = m.initials || (m.name || 'T').split(/\s+/).map(function(w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+            return (
+              '<article class="team-card">' +
+                '<div class="team-avatar" aria-label="' + esc(m.name) + '"><span>' + esc(initials) + '</span>' +
+                  (m.avatar ? '<img src="' + esc(m.avatar) + '" alt="' + esc(m.name) + '" loading="lazy" decoding="async" onerror="this.remove();">' : '') +
+                '</div>' +
+                '<div><h3 class="team-name">' + esc(m.name) + '</h3><div class="team-role">' + esc(m.role) + '</div></div>' +
+                '<p class="team-bio">' + esc(m.bio) + '</p>' +
+                (m.linkedin ? '<a href="' + esc(m.linkedin) + '" target="_blank" rel="noopener noreferrer" class="team-linkedin">' + liSvg + 'Connect on LinkedIn</a>' : '') +
+              '</article>'
+            );
+          }).join('');
+        }
+
+        if ((el = document.querySelector('.company-testimonials-section .section-heading')) && d.testimonialsHeading) el.textContent = d.testimonialsHeading;
+        if ((el = document.querySelector('.company-testimonials-section .section-heading-group > p:last-of-type')) && d.testimonialsSubtitle) el.textContent = d.testimonialsSubtitle;
+        if ((el = document.querySelector('.cta-section .section-heading')) && d.ctaHeading) el.textContent = d.ctaHeading;
+        if ((el = document.querySelector('.cta-layout > div > p')) && d.ctaDesc) el.textContent = d.ctaDesc;
+      }
+
+      function applySpotlightTestimonials(tData) {
+        if (!tData || !Array.isArray(tData.reviews) || !tData.reviews.length) return;
+        var grid = document.querySelector('.company-testimonials-grid');
+        if (!grid) return;
+        grid.innerHTML = tData.reviews.slice(0, 3).map(function(r) {
+          var stars = '';
+          var count = Math.max(1, Math.min(5, parseInt(r.rating, 10) || 5));
+          for (var i = 0; i < count; i++) stars += '<i data-lucide="star"></i>';
+          return (
+            '<article class="company-testi-card">' +
+              '<div class="company-testi-head">' +
+                (r.avatar ? '<img src="' + esc(r.avatar) + '" alt="' + esc(r.name) + '" class="company-testi-avatar" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+                '<div>' +
+                  '<div class="company-testi-name">' + esc(r.name) + (r.company ? ' <span class="company-testi-badge">' + esc(r.company) + '</span>' : '') + '</div>' +
+                  '<div class="company-testi-role">' + esc(r.role) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="company-testi-stars">' + stars + '</div>' +
+              '<p class="company-testi-quote">&ldquo;' + esc(r.quote) + '&rdquo;</p>' +
+            '</article>'
+          );
+        }).join('');
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons({ root: grid });
+      }
+
+      applyAboutCompany(window.VlsiCMS.getCached('about_company'));
+      applySpotlightTestimonials(window.VlsiCMS.getCached('testimonials'));
+      window.VlsiCMS.load('about_company').then(applyAboutCompany);
+      window.VlsiCMS.load('testimonials').then(applySpotlightTestimonials);
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === window.VlsiCMS.STORAGE_PREFIX + 'about_company') applyAboutCompany(window.VlsiCMS.getCached('about_company'));
+        if (e.key === window.VlsiCMS.STORAGE_PREFIX + 'testimonials') applySpotlightTestimonials(window.VlsiCMS.getCached('testimonials'));
+      });
+    })();
+  </script>
   <!-- Cookie Consent Banner -->
   <div class="cookie-banner" id="cookieConsentBanner" hidden>
     <div class="cookie-banner__text">

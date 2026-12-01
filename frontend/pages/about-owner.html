@@ -17,6 +17,7 @@
   <!-- Supabase JS Client & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>
+  <script src="../js/site-cms.js"></script>
 
   <style>
     /* -------------------------------------------------------------------------- */
@@ -1886,6 +1887,110 @@
     </a>
   </aside>
   <script src="../js/main.js" defer></script>
+  <script>
+    (function() {
+      if (!window.VlsiCMS) return;
+      var esc = window.VlsiCMS.escapeHtml;
+      var EXPERTISE_ICONS = ['cpu', 'shield-check', 'radio', 'microchip', 'book-open', 'users'];
+
+      function applyAboutOwner(d) {
+        if (!d) return;
+        var el;
+        if ((el = document.querySelector('.owner-title-badge')) && d.badge) el.textContent = d.badge;
+        if ((el = document.querySelector('.owner-name')) && d.name) el.textContent = d.name;
+        if ((el = document.querySelector('.owner-role')) && d.role) el.textContent = d.role;
+        if ((el = document.querySelector('.headshot-label')) && d.headshotLabel) el.textContent = d.headshotLabel;
+        if ((el = document.querySelector('.headshot-sub')) && d.headshotSub) el.textContent = d.headshotSub;
+
+        if (Array.isArray(d.stats) && d.stats.length) {
+          var statCards = document.querySelectorAll('.about-stats-grid > div');
+          d.stats.forEach(function(st, i) {
+            if (!statCards[i]) return;
+            var divs = statCards[i].children;
+            if (divs[0] && st.value != null) divs[0].textContent = st.value;
+            if (divs[1] && st.label != null) divs[1].textContent = st.label;
+            if (divs[2] && st.desc != null) divs[2].textContent = st.desc;
+          });
+        }
+
+        if ((el = document.querySelector('.intro-section .section-label')) && d.visionLabel) el.textContent = d.visionLabel;
+        if ((el = document.querySelector('.intro-section .section-heading')) && d.visionHeading) el.textContent = d.visionHeading;
+        if ((el = document.querySelector('.pull-quote')) && d.pullQuote) el.textContent = d.pullQuote;
+        if ((el = document.querySelector('.bio-paragraphs')) && Array.isArray(d.bioParagraphs) && d.bioParagraphs.length) {
+          el.innerHTML = d.bioParagraphs.map(function(p) { return '<p>' + esc(p) + '</p>'; }).join('');
+        }
+
+        if ((el = document.querySelector('.journey-section .section-heading')) && d.journeyHeading) el.textContent = d.journeyHeading;
+        if ((el = document.querySelector('.journey-timeline-wrap')) && Array.isArray(d.journey) && d.journey.length) {
+          el.innerHTML = d.journey.map(function(j) {
+            return (
+              '<div class="journey-entry">' +
+                '<div class="journey-entry__node"></div>' +
+                '<div class="journey-entry__meta">' + esc(j.meta) + '</div>' +
+                '<h3 class="journey-entry__title">' + esc(j.title) + '</h3>' +
+                '<p class="journey-entry__desc">' + esc(j.desc) + '</p>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        if ((el = document.querySelector('.expertise-section .section-heading')) && d.expertiseHeading) el.textContent = d.expertiseHeading;
+        if ((el = document.querySelector('.expertise-grid')) && Array.isArray(d.expertise) && d.expertise.length) {
+          el.innerHTML = d.expertise.map(function(item, idx) {
+            var icon = EXPERTISE_ICONS[idx % EXPERTISE_ICONS.length];
+            return (
+              '<article class="expertise-card">' +
+                '<div class="expertise-icon"><i data-lucide="' + icon + '"></i></div>' +
+                '<h3 class="expertise-title">' + esc(item.title) + '</h3>' +
+                '<p class="expertise-desc">' + esc(item.desc) + '</p>' +
+              '</article>'
+            );
+          }).join('');
+          if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons({ root: el });
+        }
+
+        if ((el = document.querySelector('.notable-section .section-heading')) && d.notableHeading) el.textContent = d.notableHeading;
+        if ((el = document.querySelector('.notable-list')) && Array.isArray(d.notable) && d.notable.length) {
+          el.innerHTML = d.notable.map(function(item, idx) {
+            var num = String(idx + 1).padStart(2, '0');
+            return (
+              '<div class="notable-row">' +
+                '<div class="notable-num">' + num + '</div>' +
+                '<div class="notable-content">' +
+                  '<h3 class="notable-title">' + esc(item.title) + '</h3>' +
+                  '<p class="notable-desc">' + esc(item.desc) + '</p>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        if ((el = document.querySelector('.speaking-section .section-heading')) && d.speakingHeading) el.textContent = d.speakingHeading;
+        if ((el = document.querySelector('.speaking-grid')) && Array.isArray(d.speaking) && d.speaking.length) {
+          el.innerHTML = d.speaking.map(function(item) {
+            return (
+              '<div class="speaking-item">' +
+                '<div class="speaking-type">' + esc(item.type) + '</div>' +
+                '<h3 class="speaking-title">' + esc(item.title) + '</h3>' +
+                '<div class="speaking-event">' + esc(item.event) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        if ((el = document.querySelector('.owner-cta-section .section-heading')) && d.ctaHeading) el.textContent = d.ctaHeading;
+        if ((el = document.querySelector('.owner-cta-layout > div > p')) && d.ctaDesc) el.textContent = d.ctaDesc;
+      }
+
+      applyAboutOwner(window.VlsiCMS.getCached('about_owner'));
+      window.VlsiCMS.load('about_owner').then(applyAboutOwner);
+      window.addEventListener('storage', function(e) {
+        if (e.key === window.VlsiCMS.STORAGE_PREFIX + 'about_owner') {
+          applyAboutOwner(window.VlsiCMS.getCached('about_owner'));
+        }
+      });
+    })();
+  </script>
   <!-- Cookie Consent Banner -->
   <div class="cookie-banner" id="cookieConsentBanner" hidden>
     <div class="cookie-banner__text">

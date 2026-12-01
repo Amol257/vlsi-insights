@@ -17,6 +17,9 @@
   <!-- Supabase Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>
+  <script src="../js/default-programs.js"></script>
+  <script src="../js/site-cms.js"></script>
+  <script src="../js/admin-cms.js" defer></script>
 
   <style>
     /* ========================================================================== */
@@ -893,6 +896,13 @@
         </div>
       </div>
       <div class="stat-card">
+        <div class="stat-card-icon"><i data-lucide="layers"></i></div>
+        <div>
+          <div class="stat-card-label">Training Programs</div>
+          <div class="stat-card-value" id="kpiPrograms">17</div>
+        </div>
+      </div>
+      <div class="stat-card">
         <div class="stat-card-icon"><i data-lucide="shield-check"></i></div>
         <div>
           <div class="stat-card-label">Authorized Admins</div>
@@ -901,11 +911,30 @@
       </div>
     </div>
 
+    <!-- Cloud Sync Status Banner -->
+    <div id="cmsSyncStatusBanner" style="display:none; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-radius:10px; border:1px solid #A7F3D0; margin-bottom:20px; font-size:0.875rem; line-height:1.5;"></div>
+
     <!-- Navigation Tabs -->
     <div class="admin-tabs-nav" role="tablist">
       <button type="button" class="admin-tab-btn active" data-tab="tabAchievers">
         <i data-lucide="image"></i>
         <span>Wall of Achievers &amp; Webinars</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tabPrograms">
+        <i data-lucide="layers"></i>
+        <span>Programs</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tabWrittenTestimonials">
+        <i data-lucide="message-square-quote"></i>
+        <span>Testimonials Text</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tabAboutOwner">
+        <i data-lucide="user"></i>
+        <span>About Me</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-tab="tabAboutCompany">
+        <i data-lucide="building-2"></i>
+        <span>About Company</span>
       </button>
       <button type="button" class="admin-tab-btn" data-tab="tabBlogs">
         <i data-lucide="file-text"></i>
@@ -1168,6 +1197,547 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB: PROGRAMS CATALOG EDITOR                                            -->
+    <!-- ======================================================================= -->
+    <div class="admin-tab-pane" id="tabPrograms">
+      <div class="editor-form-card" id="cmsProgramEditorCard" style="display:none; margin-bottom: 24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <h2 class="card-heading" style="margin:0;">
+            <i data-lucide="edit-3" style="color: var(--admin-primary);"></i>
+            <span id="cmsProgramEditorHeading">Edit Program</span>
+          </h2>
+          <button type="button" class="btn-view-site" id="btnCancelProgramEdit">Close Editor</button>
+        </div>
+
+        <form id="formCmsProgram">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="progTitle" class="form-label">Program Title *</label>
+              <input type="text" id="progTitle" class="form-input" required placeholder="e.g. RTL Design">
+            </div>
+            <div class="form-group">
+              <label for="progId" class="form-label">Program Slug / ID (auto-generated if blank)</label>
+              <input type="text" id="progId" class="form-input" placeholder="e.g. rtl-design">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="progSubtitle" class="form-label">Subtitle / Short Tagline</label>
+            <input type="text" id="progSubtitle" class="form-input" placeholder="e.g. Digital + Verilog Training Program">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="progCategory" class="form-label">Track Category</label>
+              <select id="progCategory" class="form-select">
+                <option value="vlsi">VLSI (vlsi)</option>
+                <option value="embedded">Embedded Systems (embedded)</option>
+                <option value="fpga">FPGA Prototyping (fpga)</option>
+                <option value="scripting">Scripting (scripting)</option>
+                <option value="cpp">C / C++ (cpp)</option>
+                <option value="internship">Internship (internship)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="progSubtrack" class="form-label">VLSI Subtrack (Optional)</label>
+              <select id="progSubtrack" class="form-select">
+                <option value="">None</option>
+                <option value="frontend">Frontend</option>
+                <option value="backend">Backend</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="progCategoryLabel" class="form-label">Badge Label</label>
+              <input type="text" id="progCategoryLabel" class="form-input" placeholder="e.g. VLSI Frontend">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="progDuration" class="form-label">Duration</label>
+              <input type="text" id="progDuration" class="form-input" placeholder="e.g. 8 Weeks">
+            </div>
+            <div class="form-group">
+              <label for="progLevel" class="form-label">Level</label>
+              <input type="text" id="progLevel" class="form-input" placeholder="e.g. Foundational / Job-Oriented">
+            </div>
+            <div class="form-group">
+              <label for="progPrice" class="form-label">Displayed Fee</label>
+              <input type="text" id="progPrice" class="form-input" placeholder="e.g. 35,000/- or Inquire">
+            </div>
+            <div class="form-group">
+              <label for="progPriceNum" class="form-label">Cart Price (INR Number)</label>
+              <input type="number" id="progPriceNum" class="form-input" min="0" placeholder="e.g. 35000">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="progIcon" class="form-label">Lucide Icon Name</label>
+              <input type="text" id="progIcon" class="form-input" placeholder="e.g. cpu, shield-check, microchip">
+            </div>
+            <div class="form-group">
+              <label for="progBrochure" class="form-label">Brochure Image Path / URL</label>
+              <input type="text" id="progBrochure" class="form-input" placeholder="e.g. images/RTL1-1086x1536.png">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="progDescription" class="form-label">Program Description</label>
+            <textarea id="progDescription" class="form-textarea" rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="progTopics" class="form-label">Key Highlights / Bullet Topics (one per line)</label>
+            <textarea id="progTopics" class="form-textarea" rows="4"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="progPrerequisites" class="form-label">Prerequisites</label>
+            <input type="text" id="progPrerequisites" class="form-input" placeholder="e.g. Basic digital electronics and Boolean algebra.">
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <label class="form-label" style="margin:0;">Curriculum Modules</label>
+              <button type="button" class="btn-view-site" id="btnAddProgramModule" style="padding:5px 12px;font-size:0.75rem;">+ Add Module</button>
+            </div>
+            <div id="progModulesContainer"></div>
+          </div>
+
+          <button type="submit" class="btn-submit-action">
+            <i data-lucide="save" style="width:18px;height:18px;"></i>
+            <span>Save Program Changes</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="admin-table-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 class="card-heading" style="margin-bottom:2px;">Training Programs Catalog</h2>
+            <p class="card-subheading" style="margin-bottom:0;">Edit titles, pricing, descriptions, topics, and curriculum modules live on programs.html.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="programs.html" target="_blank" class="btn-view-site">
+              <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+              <span>View Live Programs</span>
+            </a>
+            <button type="button" class="btn-view-site" id="btnResetPrograms">
+              <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+              <span>Restore Defaults</span>
+            </button>
+            <button type="button" class="btn-submit-action" id="btnAddNewProgram" style="width:auto;margin-top:0;padding:8px 16px;">
+              <i data-lucide="plus" style="width:16px;height:16px;"></i>
+              <span>Add New Program</span>
+            </button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Program</th>
+                <th>Track</th>
+                <th>Duration</th>
+                <th>Price</th>
+                <th>Curriculum</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cmsProgramsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB: WRITTEN TESTIMONIALS & PAGE COPY                                   -->
+    <!-- ======================================================================= -->
+    <div class="admin-tab-pane" id="tabWrittenTestimonials">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:24px;margin-bottom:24px;">
+        <!-- Written Review Add / Edit -->
+        <div class="editor-form-card">
+          <h2 class="card-heading">
+            <i data-lucide="message-square-plus" style="color:var(--admin-primary);"></i>
+            <span>Add / Edit Written Testimonial</span>
+          </h2>
+          <p class="card-subheading">Appears on Testimonials page (all reviews) and About Company spotlight (top 3 reviews).</p>
+          <form id="formWrittenReview">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="revName" class="form-label">Student / Engineer Name *</label>
+                <input type="text" id="revName" class="form-input" required placeholder="e.g. Rahul">
+              </div>
+              <div class="form-group">
+                <label for="revCompany" class="form-label">Company Badge</label>
+                <input type="text" id="revCompany" class="form-input" placeholder="e.g. Qualcomm, NXP, Cadence">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="revRole" class="form-label">Role &amp; Batch</label>
+                <input type="text" id="revRole" class="form-input" placeholder="e.g. RTL Design Engineer · Batch of 2024">
+              </div>
+              <div class="form-group">
+                <label for="revRating" class="form-label">Star Rating (1-5)</label>
+                <select id="revRating" class="form-select">
+                  <option value="5">5 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="3">3 Stars</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="revAvatar" class="form-label">Photo Path or URL (Optional)</label>
+              <input type="text" id="revAvatar" class="form-input" placeholder="e.g. images/Students_photo/rahul.jpg">
+            </div>
+            <div class="form-group">
+              <label for="revQuote" class="form-label">Written Testimonial Quote *</label>
+              <textarea id="revQuote" class="form-textarea" rows="4" required placeholder="Write the student's review text here..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button type="submit" class="btn-submit-action" style="flex:1;">
+                <i data-lucide="check" style="width:18px;height:18px;"></i>
+                <span id="btnSaveReviewLabel">Publish Written Testimonial</span>
+              </button>
+              <button type="button" class="btn-view-site" id="btnCancelReviewEdit" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Testimonials Page Headings & Text -->
+        <div class="editor-form-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+            <h2 class="card-heading" style="margin:0;">
+              <i data-lucide="type" style="color:var(--admin-primary);"></i>
+              <span>Testimonials Page Headings &amp; Text</span>
+            </h2>
+            <button type="button" class="btn-view-site" id="btnResetTestimonials" style="padding:5px 10px;font-size:0.75rem;">Restore Defaults</button>
+          </div>
+          <p class="card-subheading">Edit all section headings, subtitles, and CTA copy on testimonials.html.</p>
+          <form id="formTestimonialsCopy">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tHeroBadge" class="form-label">Hero Badge</label>
+                <input type="text" id="tHeroBadge" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="tHeroTitle" class="form-label">Hero Title</label>
+                <input type="text" id="tHeroTitle" class="form-input">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="tHeroSubtitle" class="form-label">Hero Subtitle</label>
+              <textarea id="tHeroSubtitle" class="form-textarea" rows="2"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tWrittenLabel" class="form-label">Reviews Section Label</label>
+                <input type="text" id="tWrittenLabel" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="tWrittenTitle" class="form-label">Reviews Section Heading</label>
+                <input type="text" id="tWrittenTitle" class="form-input">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="tWrittenSubtitle" class="form-label">Reviews Section Subtitle</label>
+              <textarea id="tWrittenSubtitle" class="form-textarea" rows="2"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tWallLabel" class="form-label">Wall Section Label</label>
+                <input type="text" id="tWallLabel" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="tWallTitle" class="form-label">Wall Section Heading</label>
+                <input type="text" id="tWallTitle" class="form-input">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="tWallSubtitle" class="form-label">Wall Section Subtitle</label>
+              <textarea id="tWallSubtitle" class="form-textarea" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tCtaTitle" class="form-label">Bottom CTA Heading</label>
+              <input type="text" id="tCtaTitle" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="tCtaDesc" class="form-label">Bottom CTA Description</label>
+              <textarea id="tCtaDesc" class="form-textarea" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn-submit-action">
+              <i data-lucide="save" style="width:18px;height:18px;"></i>
+              <span>Save Testimonials Page Copy</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-table-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 class="card-heading" style="margin-bottom:2px;">Published Written Testimonials</h2>
+            <p class="card-subheading" style="margin-bottom:0;">Click Edit to modify any student's quote or details.</p>
+          </div>
+          <a href="testimonials.html" target="_blank" class="btn-view-site">
+            <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+            <span>View Live Testimonials</span>
+          </a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Student &amp; Company</th>
+                <th>Role / Batch</th>
+                <th>Quote</th>
+                <th>Rating</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cmsReviewsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB: ABOUT ME (FOUNDER) PAGE EDITOR                                     -->
+    <!-- ======================================================================= -->
+    <div class="admin-tab-pane" id="tabAboutOwner">
+      <div class="editor-form-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div>
+            <h2 class="card-heading" style="margin-bottom:2px;">
+              <i data-lucide="user" style="color:var(--admin-primary);"></i>
+              <span>Edit "About Me" Page (about-owner.html)</span>
+            </h2>
+            <p class="card-subheading" style="margin-bottom:0;">Update hero bio, key metrics, pull quote, career timeline, expertise, achievements, and speaking.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="about-owner.html" target="_blank" class="btn-view-site">
+              <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+              <span>View Live About Me</span>
+            </a>
+            <button type="button" class="btn-view-site" id="btnResetAboutOwner">
+              <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+              <span>Restore Defaults</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="formAboutOwner">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="aoBadge" class="form-label">Hero Badge</label>
+              <input type="text" id="aoBadge" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="aoName" class="form-label">Founder Name</label>
+              <input type="text" id="aoName" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="aoRole" class="form-label">Hero Intro / Role Statement</label>
+            <textarea id="aoRole" class="form-textarea" rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="aoHeadshotLabel" class="form-label">Headshot Card Name</label>
+              <input type="text" id="aoHeadshotLabel" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="aoHeadshotSub" class="form-label">Headshot Card Subtitle</label>
+              <input type="text" id="aoHeadshotSub" class="form-input">
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Vision &amp; Personal Introduction</h3>
+          <div class="form-group">
+            <label for="aoVisionHeading" class="form-label">Section Heading</label>
+            <input type="text" id="aoVisionHeading" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="aoPullQuote" class="form-label">Pull Quote</label>
+            <textarea id="aoPullQuote" class="form-textarea" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="aoBioParagraphs" class="form-label">Bio Paragraphs (separate paragraphs with a blank line)</label>
+            <textarea id="aoBioParagraphs" class="form-textarea" rows="6"></textarea>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">4 Key Metrics Band</h3>
+          <div id="aoStatsWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1rem;">Professional Journey Timeline</h3>
+            <button type="button" class="btn-view-site" id="btnAddOwnerJourney" style="padding:5px 12px;font-size:0.75rem;">+ Add Milestone</button>
+          </div>
+          <div id="aoJourneyWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1rem;">Areas of Expertise</h3>
+            <button type="button" class="btn-view-site" id="btnAddOwnerExpertise" style="padding:5px 12px;font-size:0.75rem;">+ Add Expertise</button>
+          </div>
+          <div id="aoExpertiseWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1rem;">Notable Work &amp; Achievements</h3>
+            <button type="button" class="btn-view-site" id="btnAddOwnerNotable" style="padding:5px 12px;font-size:0.75rem;">+ Add Achievement</button>
+          </div>
+          <div id="aoNotableWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1rem;">Speaking &amp; Technical Writing</h3>
+            <button type="button" class="btn-view-site" id="btnAddOwnerSpeaking" style="padding:5px 12px;font-size:0.75rem;">+ Add Entry</button>
+          </div>
+          <div id="aoSpeakingWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Bottom Call-To-Action</h3>
+          <div class="form-group">
+            <label for="aoCtaHeading" class="form-label">CTA Heading</label>
+            <input type="text" id="aoCtaHeading" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="aoCtaDesc" class="form-label">CTA Description</label>
+            <textarea id="aoCtaDesc" class="form-textarea" rows="2"></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit-action">
+            <i data-lucide="save" style="width:18px;height:18px;"></i>
+            <span>Save About Me Page</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB: ABOUT COMPANY PAGE EDITOR                                          -->
+    <!-- ======================================================================= -->
+    <div class="admin-tab-pane" id="tabAboutCompany">
+      <div class="editor-form-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div>
+            <h2 class="card-heading" style="margin-bottom:2px;">
+              <i data-lucide="building-2" style="color:var(--admin-primary);"></i>
+              <span>Edit "About Company" Page (about-company.html)</span>
+            </h2>
+            <p class="card-subheading" style="margin-bottom:0;">Update company hero, story, operational pillars, mission &amp; values, services, team bios, and CTA.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="about-company.html" target="_blank" class="btn-view-site">
+              <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+              <span>View Live About Company</span>
+            </a>
+            <button type="button" class="btn-view-site" id="btnResetAboutCompany">
+              <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+              <span>Restore Defaults</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="formAboutCompany">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="acHeroBadge" class="form-label">Hero Badge</label>
+              <input type="text" id="acHeroBadge" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="acHeroTitle" class="form-label">Hero Main Title</label>
+              <input type="text" id="acHeroTitle" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="acHeroSubtitle" class="form-label">Hero Subtitle</label>
+            <textarea id="acHeroSubtitle" class="form-textarea" rows="2"></textarea>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Our Story</h3>
+          <div class="form-group">
+            <label for="acStoryHeading" class="form-label">Story Section Heading</label>
+            <input type="text" id="acStoryHeading" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="acStoryParagraphs" class="form-label">Story Paragraphs (separate paragraphs with a blank line)</label>
+            <textarea id="acStoryParagraphs" class="form-textarea" rows="7"></textarea>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;">
+            <div style="flex:1;margin-right:12px;">
+              <label for="acPillarsHeading" class="form-label">Operational Pillars Box Heading</label>
+              <input type="text" id="acPillarsHeading" class="form-input">
+            </div>
+            <button type="button" class="btn-view-site" id="btnAddCompPillar" style="padding:5px 12px;font-size:0.75rem;margin-top:18px;">+ Add Pillar</button>
+          </div>
+          <div id="acPillarsWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="flex:1;margin-right:12px;">
+              <label for="acValuesHeading" class="form-label">Mission &amp; Values Heading</label>
+              <input type="text" id="acValuesHeading" class="form-input">
+            </div>
+            <button type="button" class="btn-view-site" id="btnAddCompValue" style="padding:5px 12px;font-size:0.75rem;margin-top:18px;">+ Add Value</button>
+          </div>
+          <div id="acValuesWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="flex:1;margin-right:12px;">
+              <label for="acServicesHeading" class="form-label">Services at a Glance Heading</label>
+              <input type="text" id="acServicesHeading" class="form-input">
+            </div>
+            <button type="button" class="btn-view-site" id="btnAddCompService" style="padding:5px 12px;font-size:0.75rem;margin-top:18px;">+ Add Service</button>
+          </div>
+          <div id="acServicesWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="flex:1;margin-right:12px;">
+              <label for="acTeamHeading" class="form-label">Leadership &amp; Core Team Heading</label>
+              <input type="text" id="acTeamHeading" class="form-input">
+            </div>
+            <button type="button" class="btn-view-site" id="btnAddCompTeam" style="padding:5px 12px;font-size:0.75rem;margin-top:18px;">+ Add Member</button>
+          </div>
+          <div id="acTeamWrap"></div>
+
+          <hr style="border:0;border-top:1px solid var(--admin-border);margin:22px 0;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Testimonials Spotlight &amp; Bottom CTA</h3>
+          <div class="form-group">
+            <label for="acTestiHeading" class="form-label">Testimonials Spotlight Heading</label>
+            <input type="text" id="acTestiHeading" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="acTestiSubtitle" class="form-label">Testimonials Spotlight Subtitle</label>
+            <textarea id="acTestiSubtitle" class="form-textarea" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="acCtaHeading" class="form-label">Bottom CTA Heading</label>
+            <input type="text" id="acCtaHeading" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="acCtaDesc" class="form-label">Bottom CTA Description</label>
+            <textarea id="acCtaDesc" class="form-textarea" rows="2"></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit-action">
+            <i data-lucide="save" style="width:18px;height:18px;"></i>
+            <span>Save About Company Page</span>
+          </button>
+        </form>
       </div>
     </div>
 
