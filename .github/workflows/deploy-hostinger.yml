@@ -28,7 +28,7 @@ jobs:
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./frontend/
-          server-dir: /public_html/site/frontend/
+          server-dir: /domains/vlsiinsights.com/public_html/site/frontend/
           dangerous-clean-slate: false
           exclude: |
             **/.git*
