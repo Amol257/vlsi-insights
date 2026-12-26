@@ -108,12 +108,12 @@
       },
       {
         id: 'rev_2',
-        name: 'Pooja Shukla',
-        company: 'NXP',
-        role: 'RTL Design Engineer · Batch of 2023',
-        avatar: 'images/Students_photo/Pooja%20Shukla.jpeg',
+        name: 'Arjun Mehta',
+        company: 'Intel',
+        role: 'ASIC Verification Engineer · Batch of 2024',
+        avatar: '',
         rating: 5,
-        quote: 'Unlike standard theoretical college labs, here we simulated actual multi-clock SoCs. Building SystemVerilog testbenches with UVM factory overrides gave me immense confidence.'
+        quote: 'The UVM testbench and AXI protocol verification project gave me the practical confidence I needed. The interviewers specifically grilled me on constrained random test generation, and I was able to answer from real lab experience.'
       },
       {
         id: 'rev_3',
