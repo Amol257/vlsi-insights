@@ -1,0 +1,648 @@
+/* ==========================================================================
+   VLSI Insights Promotional Sale Popup, Announcement Bar & Program Discounts
+   Themes: christmas_newyear | diwali | summer | minimal | flash
+   ========================================================================== */
+
+:root {
+  --promo-bg: linear-gradient(145deg, #0b2d22 0%, #134634 45%, #7c1824 100%);
+  --promo-accent: #f5c451;
+  --promo-accent-2: #d62839;
+  --promo-text: #ffffff;
+  --promo-muted: rgba(255, 255, 255, 0.85);
+  --promo-badge-bg: rgba(245, 196, 81, 0.18);
+  --promo-badge-border: rgba(245, 196, 81, 0.55);
+  --promo-badge-text: #ffe08a;
+  --promo-btn-bg: linear-gradient(135deg, #f5c451 0%, #e09f2d 100%);
+  --promo-btn-text: #1c1304;
+  --promo-bar-bg: linear-gradient(90deg, #0b2d22 0%, #8f1d2c 50%, #0b2d22 100%);
+  --promo-card-border: rgba(245, 196, 81, 0.45);
+  --promo-surface: rgba(255, 255, 255, 0.1);
+}
+
+/* Theme Palettes */
+.vlsi-promo-theme-christmas_newyear {
+  --promo-bg: linear-gradient(145deg, #0b2e22 0%, #144d38 48%, #7d1924 100%);
+  --promo-accent: #f6c957;
+  --promo-accent-2: #dc2626;
+  --promo-text: #ffffff;
+  --promo-muted: rgba(255, 248, 232, 0.9);
+  --promo-badge-bg: rgba(246, 201, 87, 0.18);
+  --promo-badge-border: rgba(246, 201, 87, 0.58);
+  --promo-badge-text: #ffe8a3;
+  --promo-btn-bg: linear-gradient(135deg, #f6c957 0%, #d99b26 100%);
+  --promo-btn-text: #1a1203;
+  --promo-bar-bg: linear-gradient(90deg, #0b2e22 0%, #8f1d2c 50%, #0b2e22 100%);
+  --promo-card-border: rgba(246, 201, 87, 0.5);
+  --promo-surface: rgba(255, 255, 255, 0.11);
+}
+
+.vlsi-promo-theme-diwali {
+  --promo-bg: linear-gradient(145deg, #3c0d1f 0%, #6b1d2e 52%, #b45309 100%);
+  --promo-accent: #fcd34d;
+  --promo-accent-2: #f97316;
+  --promo-text: #fffbeb;
+  --promo-muted: rgba(255, 243, 210, 0.9);
+  --promo-badge-bg: rgba(252, 211, 77, 0.2);
+  --promo-badge-border: rgba(252, 211, 77, 0.6);
+  --promo-badge-text: #fde68a;
+  --promo-btn-bg: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
+  --promo-btn-text: #2a1102;
+  --promo-bar-bg: linear-gradient(90deg, #4a0e22 0%, #b45309 50%, #4a0e22 100%);
+  --promo-card-border: rgba(252, 211, 77, 0.5);
+  --promo-surface: rgba(255, 255, 255, 0.11);
+}
+
+.vlsi-promo-theme-summer {
+  --promo-bg: linear-gradient(145deg, #042f2e 0%, #0d9488 55%, #0284c7 100%);
+  --promo-accent: #fde047;
+  --promo-accent-2: #38bdf8;
+  --promo-text: #ffffff;
+  --promo-muted: rgba(236, 254, 255, 0.92);
+  --promo-badge-bg: rgba(253, 224, 71, 0.2);
+  --promo-badge-border: rgba(253, 224, 71, 0.55);
+  --promo-badge-text: #fef08a;
+  --promo-btn-bg: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  --promo-btn-text: #0f172a;
+  --promo-bar-bg: linear-gradient(90deg, #0f766e 0%, #0284c7 100%);
+  --promo-card-border: rgba(253, 224, 71, 0.48);
+  --promo-surface: rgba(255, 255, 255, 0.12);
+}
+
+.vlsi-promo-theme-minimal {
+  --promo-bg: linear-gradient(145deg, #0f172a 0%, #1e293b 65%, #0f766e 100%);
+  --promo-accent: #2dd4bf;
+  --promo-accent-2: #00a887;
+  --promo-text: #f8fafc;
+  --promo-muted: rgba(226, 232, 240, 0.88);
+  --promo-badge-bg: rgba(45, 212, 191, 0.15);
+  --promo-badge-border: rgba(45, 212, 191, 0.45);
+  --promo-badge-text: #99f6e4;
+  --promo-btn-bg: linear-gradient(135deg, #00a887 0%, #0d9488 100%);
+  --promo-btn-text: #ffffff;
+  --promo-bar-bg: linear-gradient(90deg, #0f172a 0%, #0f766e 100%);
+  --promo-card-border: rgba(45, 212, 191, 0.4);
+  --promo-surface: rgba(255, 255, 255, 0.08);
+}
+
+.vlsi-promo-theme-flash {
+  --promo-bg: linear-gradient(145deg, #111827 0%, #31101d 50%, #9a3412 100%);
+  --promo-accent: #fb923c;
+  --promo-accent-2: #ef4444;
+  --promo-text: #ffffff;
+  --promo-muted: rgba(255, 237, 213, 0.9);
+  --promo-badge-bg: rgba(251, 146, 60, 0.22);
+  --promo-badge-border: rgba(251, 146, 60, 0.6);
+  --promo-badge-text: #fed7aa;
+  --promo-btn-bg: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
+  --promo-btn-text: #ffffff;
+  --promo-bar-bg: linear-gradient(90deg, #7c2d12 0%, #dc2626 50%, #7c2d12 100%);
+  --promo-card-border: rgba(251, 146, 60, 0.52);
+  --promo-surface: rgba(255, 255, 255, 0.1);
+}
+
+/* ==========================================================================
+   TOP ANNOUNCEMENT BAR
+   ========================================================================== */
+.vlsi-promo-bar {
+  position: relative;
+  z-index: 1200;
+  width: 100%;
+  background: var(--promo-bar-bg);
+  color: var(--promo-text);
+  border-bottom: 1px solid var(--promo-card-border);
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  padding: 9px 44px 9px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+
+.vlsi-promo-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--promo-badge-bg);
+  border: 1px solid var(--promo-badge-border);
+  color: var(--promo-badge-text);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.vlsi-promo-bar__text {
+  font-weight: 500;
+  color: var(--promo-text);
+}
+
+.vlsi-promo-bar__timer {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--promo-badge-text);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.vlsi-promo-bar__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--promo-btn-bg);
+  color: var(--promo-btn-text) !important;
+  font-weight: 700;
+  font-size: 0.76rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  text-decoration: none !important;
+  transition: transform 0.18s ease, filter 0.18s ease;
+  white-space: nowrap;
+}
+
+.vlsi-promo-bar__cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.vlsi-promo-bar__close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.vlsi-promo-bar__close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   MODAL POPUP (HOME PAGE)
+   ========================================================================== */
+.vlsi-promo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(7, 16, 14, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.vlsi-promo-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.vlsi-promo-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: var(--promo-bg);
+  color: var(--promo-text);
+  border: 1.5px solid var(--promo-card-border);
+  border-radius: 22px;
+  padding: 34px 28px 26px;
+  text-align: center;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  overflow: hidden;
+  transform: translateY(18px) scale(0.96);
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-body, 'Inter', sans-serif);
+}
+
+.vlsi-promo-backdrop.open .vlsi-promo-modal {
+  transform: translateY(0) scale(1);
+}
+
+/* Subtle decorative glow orbs */
+.vlsi-promo-modal::before,
+.vlsi-promo-modal::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(42px);
+  opacity: 0.35;
+}
+
+.vlsi-promo-modal::before {
+  width: 180px;
+  height: 180px;
+  top: -60px;
+  right: -50px;
+  background: var(--promo-accent);
+}
+
+.vlsi-promo-modal::after {
+  width: 160px;
+  height: 160px;
+  bottom: -60px;
+  left: -40px;
+  background: var(--promo-accent-2);
+}
+
+/* Decorative top festive garland stripe */
+.vlsi-promo-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--promo-accent) 0px,
+    var(--promo-accent) 18px,
+    var(--promo-accent-2) 18px,
+    var(--promo-accent-2) 36px,
+    #10b981 36px,
+    #10b981 54px
+  );
+  z-index: 3;
+}
+
+/* Falling Snow / Sparkle layer */
+.vlsi-promo-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.vlsi-promo-flake {
+  position: absolute;
+  top: -14px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  user-select: none;
+  animation: vlsiPromoFall linear infinite;
+}
+
+@keyframes vlsiPromoFall {
+  0% {
+    transform: translateY(-10px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.75; }
+  100% {
+    transform: translateY(560px) translateX(26px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.vlsi-promo-content {
+  position: relative;
+  z-index: 2;
+}
+
+.vlsi-promo-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.vlsi-promo-close:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: rotate(90deg);
+}
+
+.vlsi-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--promo-badge-bg);
+  border: 1px solid var(--promo-badge-border);
+  color: var(--promo-badge-text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.vlsi-promo-discount-pill {
+  display: inline-block;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--promo-accent);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  margin: 0 0 8px;
+}
+
+.vlsi-promo-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+  font-weight: 700;
+  color: var(--promo-text);
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+.vlsi-promo-sub {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--promo-muted);
+  max-width: 430px;
+  margin: 0 auto 18px;
+}
+
+/* Countdown grid */
+.vlsi-promo-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 18px;
+}
+
+.vlsi-promo-unit {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  min-width: 60px;
+  padding: 8px 6px;
+}
+
+.vlsi-promo-unit strong {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--promo-accent);
+}
+
+.vlsi-promo-unit span {
+  display: block;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--promo-muted);
+  margin-top: 2px;
+}
+
+.vlsi-promo-colon {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--promo-muted);
+  padding-bottom: 10px;
+}
+
+/* Copyable promo code box */
+.vlsi-promo-code-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px dashed var(--promo-card-border);
+  border-radius: 12px;
+  padding: 7px 8px 7px 14px;
+  margin: 0 auto 18px;
+}
+
+.vlsi-promo-code-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--promo-muted);
+}
+
+.vlsi-promo-code-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--promo-accent);
+}
+
+.vlsi-promo-copy-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.vlsi-promo-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.vlsi-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 22px;
+  background: var(--promo-btn-bg);
+  color: var(--promo-btn-text) !important;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  border-radius: 12px;
+  text-decoration: none !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.vlsi-promo-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+}
+
+.vlsi-promo-foot {
+  font-size: 0.76rem;
+  color: var(--promo-muted);
+  margin: 12px 0 0;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   PROGRAMS PAGE ACTIVE SALE BANNER & PRICE DISPLAY
+   ========================================================================== */
+.vlsi-programs-sale-banner {
+  background: var(--promo-bg);
+  color: var(--promo-text);
+  border: 1.5px solid var(--promo-card-border);
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.vlsi-programs-sale-banner__left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 620px;
+}
+
+.vlsi-programs-sale-banner__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--promo-badge-bg);
+  border: 1px solid var(--promo-badge-border);
+  color: var(--promo-badge-text);
+}
+
+.vlsi-programs-sale-banner__title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--promo-text);
+  margin: 2px 0 0;
+}
+
+.vlsi-programs-sale-banner__sub {
+  font-size: 0.875rem;
+  color: var(--promo-muted);
+  margin: 0;
+}
+
+.vlsi-programs-sale-banner__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.program-price-discount-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.program-price-original {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.program-price-sale {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.program-sale-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.25);
+}
+
+.program-sale-ribbon--gold {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+}
+
+@media (max-width: 520px) {
+  .vlsi-promo-modal {
+    padding: 28px 18px 22px;
+    border-radius: 18px;
+  }
+  .vlsi-promo-unit {
+    min-width: 52px;
+    padding: 6px 4px;
+  }
+  .vlsi-promo-unit strong {
+    font-size: 1.05rem;
+  }
+  .vlsi-promo-bar {
+    font-size: 0.78rem;
+    padding: 8px 38px 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vlsi-promo-flake {
+    animation: none !important;
+    display: none;
+  }
+  .vlsi-promo-modal,
+  .vlsi-promo-backdrop {
+    transition: none !important;
+  }
+}

@@ -24,6 +24,7 @@
   <script src="js/supabase.js"></script>
   <script src="js/default-programs.js"></script>
   <script src="js/site-cms.js"></script>
+  <script src="js/sale-promo.js"></script>
   <script src="js/profiles.js"></script>
 
   <!-- Site-wide CSS -->
@@ -2232,6 +2233,7 @@
   <link rel="stylesheet" href="css/navbar.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/sale-promo.css">
 
   <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
   <meta property="og:type" content="website">
@@ -4300,7 +4302,20 @@
           <div class="program-card__subtitle">${prog.subtitle}</div>
         ` : '';
 
-        const priceHtml = prog.price ? `<span class="badge-price">${prog.price}</span>` : '';
+        const promo = (window.VlsiPromo && typeof window.VlsiPromo.getCampaign === 'function') ? window.VlsiPromo.getCampaign() : null;
+        const pricing = (window.VlsiPromo && prog.priceNum && prog.priceNum > 0)
+          ? window.VlsiPromo.calcDiscountedPrice(prog.priceNum, promo, prog.id)
+          : { hasDiscount: false, final: prog.priceNum || 0, original: prog.priceNum || 0, label: '' };
+        const effectivePriceNum = pricing.hasDiscount ? pricing.final : (prog.priceNum || 0);
+        const effectivePriceLabel = pricing.hasDiscount
+          ? (pricing.final.toLocaleString('en-IN') + '/-')
+          : (prog.price || 'Inquire');
+        const priceHtml = pricing.hasDiscount
+          ? `<span class="program-price-discount-wrap"><span class="program-price-original">${window.VlsiPromo.formatINR(pricing.original)}</span><span class="program-price-sale">${window.VlsiPromo.formatINR(pricing.final)}</span></span>`
+          : (prog.price ? `<span class="badge-price">${prog.price}</span>` : '');
+        const saleRibbonHtml = pricing.hasDiscount
+          ? `<div style="margin-top:8px;margin-bottom:4px;"><span class="program-sale-ribbon">${(window.VlsiPromo.THEMES[promo.theme] || {}).icon || '🎉'} ${pricing.label}${promo.promoCode ? ' · ' + promo.promoCode : ''}</span></div>`
+          : '';
 
         const footerHtml = prog.isNameOnly ? `
           <div class="program-card__footer">
@@ -4330,8 +4345,11 @@
               <button type="button" class="add-to-cart-btn" 
                 data-program-id="${prog.id}" 
                 data-program-name="${prog.title}"
-                data-program-price="${prog.priceNum}"
-                data-program-price-label="${prog.price}" title="Add to Cart">
+                data-program-price="${effectivePriceNum}"
+                data-program-original-price="${prog.priceNum || 0}"
+                data-program-sale-applied="${pricing.hasDiscount ? 'true' : 'false'}"
+                data-program-promo-code="${pricing.hasDiscount && promo && promo.promoCode ? promo.promoCode : ''}"
+                data-program-price-label="${effectivePriceLabel}" title="Add to Cart">
                 <i data-lucide="shopping-cart" style="width:14px;height:14px;"></i>
               </button>` : ''}
             </div>
@@ -4348,6 +4366,7 @@
               </div>
             </div>
             ${highlightHtml}
+            ${saleRibbonHtml}
             <div class="program-card__icon-box">
               <i data-lucide="${prog.icon}"></i>
             </div>
@@ -4389,6 +4408,14 @@
       });
     } else {
       renderPrograms();
+    }
+
+    if (window.VlsiPromo && typeof window.VlsiPromo.initProgramsPage === 'function') {
+      window.VlsiPromo.initProgramsPage(function () {
+        renderPrograms();
+        const activePill = document.querySelector('.filter-pill.active');
+        if (activePill) activePill.click();
+      });
     }
 
     // -------------------------------------------------------------------------
@@ -4567,7 +4594,15 @@
       drawerProgramDuration.textContent = prog.duration;
       const drawerPrice = document.getElementById('drawerProgramPrice');
       if (drawerPrice) {
-        drawerPrice.textContent = prog.price || 'Enrollment Open';
+        const promo = (window.VlsiPromo && typeof window.VlsiPromo.getCampaign === 'function') ? window.VlsiPromo.getCampaign() : null;
+        const pricing = (window.VlsiPromo && prog.priceNum && prog.priceNum > 0)
+          ? window.VlsiPromo.calcDiscountedPrice(prog.priceNum, promo, prog.id)
+          : { hasDiscount: false };
+        if (pricing.hasDiscount) {
+          drawerPrice.innerHTML = '<span style="text-decoration:line-through;opacity:0.65;margin-right:6px;font-weight:500;">' + window.VlsiPromo.formatINR(pricing.original) + '</span><span>' + window.VlsiPromo.formatINR(pricing.final) + ' (' + pricing.label + ')</span>';
+        } else {
+          drawerPrice.textContent = prog.price || 'Enrollment Open';
+        }
       }
       drawerProgramPrereqs.textContent = prog.prerequisites || 'Open to engineering students and working professionals.';
 
@@ -5131,8 +5166,11 @@
         const id = cartBtn.dataset.programId;
         const name = cartBtn.dataset.programName;
         const price = parseInt(cartBtn.dataset.programPrice, 10) || 35000;
+        const originalPrice = parseInt(cartBtn.dataset.programOriginalPrice, 10) || price;
+        const saleApplied = cartBtn.dataset.programSaleApplied === 'true';
+        const promoCode = cartBtn.dataset.programPromoCode || '';
         const priceLabel = cartBtn.dataset.programPriceLabel || '35,000/-';
-        const item = { id, name, price, priceLabel, qty: 1 };
+        const item = { id, name, price, originalPrice, saleApplied, promoCode, priceLabel, qty: 1 };
 
         // ---- GUEST CART: Anyone can add courses to cart; auth is required at Checkout (/cart.html) ----
         addToCart(item);

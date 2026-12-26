@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="css/morph-slider.css">
   <link rel="stylesheet" href="css/counter.css">
   <link rel="stylesheet" href="css/animated-list.css">
+  <link rel="stylesheet" href="css/sale-promo.css">
 
   <style>
     /* -------------------------------------------------------------------------- */
@@ -5348,6 +5349,15 @@
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/site-cms.js" defer></script>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initHome === 'function') {
+        window.VlsiPromo.initHome();
+      }
+    });
+  </script>
 </body>
 
 </html>

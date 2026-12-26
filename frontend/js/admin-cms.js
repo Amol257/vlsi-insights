@@ -19,7 +19,16 @@
     testimonials: null,
     editingReviewId: null,
     aboutOwner: null,
-    aboutCompany: null
+    aboutCompany: null,
+    promoSale: null,
+    initializedFromCloud: false,
+    dirty: {
+      programs: false,
+      testimonials: false,
+      about_owner: false,
+      about_company: false,
+      promo_sale: false
+    }
   };
 
   function getAdminEmail() {
@@ -195,6 +204,7 @@
     }
 
     var res = await CMS.save('programs', state.programs, getAdminEmail());
+    state.dirty.programs = false;
     renderProgramsTable();
     updateSyncBanner(res, 'Program "' + title + '"');
     toast('Saved program: ' + title);
@@ -269,6 +279,7 @@
       ctaDesc: document.getElementById('tCtaDesc').value.trim()
     });
     var res = await CMS.save('testimonials', state.testimonials, getAdminEmail());
+    state.dirty.testimonials = false;
     updateSyncBanner(res, 'Testimonials Page Copy');
     toast('Testimonials page headings updated!');
   }
@@ -298,6 +309,7 @@
     state.testimonials.reviews = reviews;
 
     var res = await CMS.save('testimonials', state.testimonials, getAdminEmail());
+    state.dirty.testimonials = false;
     renderReviewsTable();
     updateSyncBanner(res, 'Written Testimonial by ' + name);
     toast(state.editingReviewId ? 'Updated testimonial!' : 'Added new testimonial!');
@@ -420,6 +432,7 @@
     });
     state.aboutOwner = payload;
     var res = await CMS.save('about_owner', payload, getAdminEmail());
+    state.dirty.about_owner = false;
     updateSyncBanner(res, 'About Me Page');
     toast('About Me page updated!');
   }
@@ -493,12 +506,203 @@
     });
     state.aboutCompany = payload;
     var res = await CMS.save('about_company', payload, getAdminEmail());
+    state.dirty.about_company = false;
     updateSyncBanner(res, 'About Company Page');
     toast('About Company page updated!');
   }
 
   // ==========================================================================
-  // 5. EVENT BINDING & INIT
+  // 5. SALE & PROMO POPUP EDITOR
+  // ==========================================================================
+  function toLocalDatetimeInputValue(isoStr) {
+    if (!isoStr) return '';
+    var d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '';
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function fromLocalDatetimeInputValue(val) {
+    if (!val) return '';
+    var d = new Date(val);
+    if (isNaN(d.getTime())) return '';
+    return d.toISOString();
+  }
+
+  function renderPromoProgramsChecklist(selectedIds) {
+    var wrap = document.getElementById('promoProgramsList');
+    if (!wrap) return;
+    var selected = Array.isArray(selectedIds) ? selectedIds : [];
+    var priced = (state.programs || []).filter(function (p) { return p && p.priceNum && p.priceNum > 0; });
+    if (!priced.length) {
+      wrap.innerHTML = '<div style="font-size:0.8125rem;color:var(--admin-text-mid);">No priced programs loaded yet.</div>';
+      return;
+    }
+    wrap.innerHTML = priced.map(function (p) {
+      var checked = selected.indexOf(p.id) !== -1 ? ' checked' : '';
+      return (
+        '<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#F8FAFC;border:1px solid var(--admin-border);border-radius:8px;font-size:0.8125rem;cursor:pointer;">' +
+          '<input type="checkbox" data-promo-prog="' + esc(p.id) + '"' + checked + '>' +
+          '<span style="flex:1;"><strong>' + esc(p.title) + '</strong> <span style="color:var(--admin-text-mid);">(' + esc(p.price || '') + ')</span></span>' +
+        '</label>'
+      );
+    }).join('');
+  }
+
+  function populatePromoForm() {
+    var p = state.promoSale;
+    if (!p) return;
+    var setVal = function (id, val) {
+      var el = document.getElementById(id);
+      if (el) el.value = val == null ? '' : val;
+    };
+    var setChk = function (id, checked) {
+      var el = document.getElementById(id);
+      if (el) el.checked = !!checked;
+    };
+
+    setChk('promoEnabled', p.enabled);
+    setVal('promoTheme', p.theme || 'christmas_newyear');
+    setVal('promoBadge', p.badge || '');
+    setVal('promoHeadline', p.headline || '');
+    setVal('promoSubheadline', p.subheadline || '');
+    setVal('promoDiscountType', p.discountType || 'percentage');
+    setVal('promoDiscountValue', p.discountValue != null ? p.discountValue : 20);
+    setVal('promoCode', p.promoCode || '');
+    setVal('promoScope', p.scope || 'all');
+    setVal('promoStartsAt', toLocalDatetimeInputValue(p.startsAt));
+    setVal('promoEndsAt', toLocalDatetimeInputValue(p.endsAt));
+    setVal('promoCtaText', p.ctaText || 'Claim Offer & View Programs');
+    setVal('promoRedirectUrl', p.redirectUrl || 'pages/programs.html?sale=1');
+    setVal('promoDelaySec', p.popupDelaySeconds != null ? p.popupDelaySeconds : 1.5);
+    setVal('promoFrequency', p.frequency || 'session');
+    setVal('promoFooterNote', p.footerNote || '');
+    setChk('promoShowBar', p.showAnnouncementBar !== false);
+    setChk('promoShowCountdown', p.showCountdown !== false);
+    setChk('promoShowSnow', p.showSnowEffect !== false);
+
+    renderPromoProgramsChecklist(p.selectedProgramIds);
+    togglePromoScopeBox();
+    updatePromoLivePreview();
+  }
+
+  function togglePromoScopeBox() {
+    var scopeEl = document.getElementById('promoScope');
+    var box = document.getElementById('promoSelectedProgramsWrap');
+    if (scopeEl && box) {
+      box.style.display = scopeEl.value === 'selected' ? 'block' : 'none';
+    }
+  }
+
+  function collectPromoFromForm() {
+    var checkedProgs = [];
+    document.querySelectorAll('#promoProgramsList [data-promo-prog]:checked').forEach(function (cb) {
+      checkedProgs.push(cb.getAttribute('data-promo-prog'));
+    });
+    return {
+      enabled: !!(document.getElementById('promoEnabled') && document.getElementById('promoEnabled').checked),
+      theme: (document.getElementById('promoTheme') || {}).value || 'christmas_newyear',
+      badge: ((document.getElementById('promoBadge') || {}).value || '').trim(),
+      headline: ((document.getElementById('promoHeadline') || {}).value || '').trim(),
+      subheadline: ((document.getElementById('promoSubheadline') || {}).value || '').trim(),
+      discountType: (document.getElementById('promoDiscountType') || {}).value || 'percentage',
+      discountValue: Math.max(0, Number((document.getElementById('promoDiscountValue') || {}).value) || 0),
+      promoCode: ((document.getElementById('promoCode') || {}).value || '').trim().toUpperCase(),
+      scope: (document.getElementById('promoScope') || {}).value || 'all',
+      selectedProgramIds: checkedProgs,
+      startsAt: fromLocalDatetimeInputValue((document.getElementById('promoStartsAt') || {}).value || ''),
+      endsAt: fromLocalDatetimeInputValue((document.getElementById('promoEndsAt') || {}).value || ''),
+      ctaText: ((document.getElementById('promoCtaText') || {}).value || '').trim() || 'Claim Offer & View Programs',
+      redirectUrl: ((document.getElementById('promoRedirectUrl') || {}).value || '').trim() || 'pages/programs.html?sale=1',
+      popupDelaySeconds: Math.max(0, Number((document.getElementById('promoDelaySec') || {}).value) || 0),
+      frequency: (document.getElementById('promoFrequency') || {}).value || 'session',
+      footerNote: ((document.getElementById('promoFooterNote') || {}).value || '').trim(),
+      showAnnouncementBar: !!(document.getElementById('promoShowBar') && document.getElementById('promoShowBar').checked),
+      showCountdown: !!(document.getElementById('promoShowCountdown') && document.getElementById('promoShowCountdown').checked),
+      showSnowEffect: !!(document.getElementById('promoShowSnow') && document.getElementById('promoShowSnow').checked)
+    };
+  }
+
+  function updatePromoLivePreview() {
+    var stage = document.getElementById('promoLivePreview');
+    if (!stage || !global.VlsiPromo) return;
+    var p = collectPromoFromForm();
+    var P = global.VlsiPromo;
+    var themeKey = P.THEMES[p.theme] ? p.theme : 'christmas_newyear';
+    var theme = P.THEMES[themeKey];
+    var disc = P.getDiscountLabel(p) || '20% OFF';
+    var t = p.endsAt ? P.getTimeLeft(p.endsAt) : null;
+    var isExpired = t && t.expired;
+    var statusBadge = document.getElementById('promoLiveStatusBadge');
+    if (statusBadge) {
+      if (!p.enabled) {
+        statusBadge.textContent = 'Disabled';
+        statusBadge.style.background = '#FEE2E2';
+        statusBadge.style.color = '#B91C1C';
+      } else if (isExpired) {
+        statusBadge.textContent = 'Expired';
+        statusBadge.style.background = '#FEF3C7';
+        statusBadge.style.color = '#92400E';
+      } else {
+        statusBadge.textContent = 'Live / Scheduled';
+        statusBadge.style.background = '#CCFBF1';
+        statusBadge.style.color = '#0F766E';
+      }
+    }
+
+    var countdownHtml = '';
+    if (p.showCountdown && p.endsAt) {
+      var d = t ? t.days : '00';
+      var h = t ? t.hours : '00';
+      var m = t ? t.mins : '00';
+      var s = t ? t.secs : '00';
+      countdownHtml =
+        '<div class="vlsi-promo-countdown" style="margin-bottom:14px;">' +
+          '<div class="vlsi-promo-unit" style="min-width:48px;padding:6px 4px;"><strong style="font-size:1rem;">' + d + '</strong><span>Days</span></div>' +
+          '<span class="vlsi-promo-colon">:</span>' +
+          '<div class="vlsi-promo-unit" style="min-width:48px;padding:6px 4px;"><strong style="font-size:1rem;">' + h + '</strong><span>Hrs</span></div>' +
+          '<span class="vlsi-promo-colon">:</span>' +
+          '<div class="vlsi-promo-unit" style="min-width:48px;padding:6px 4px;"><strong style="font-size:1rem;">' + m + '</strong><span>Min</span></div>' +
+          '<span class="vlsi-promo-colon">:</span>' +
+          '<div class="vlsi-promo-unit" style="min-width:48px;padding:6px 4px;"><strong style="font-size:1rem;">' + s + '</strong><span>Sec</span></div>' +
+        '</div>';
+    }
+
+    stage.innerHTML =
+      '<div class="vlsi-promo-modal vlsi-promo-theme-' + themeKey + '" style="transform:none;max-width:100%;padding:26px 20px 20px;">' +
+        '<div class="vlsi-promo-garland"></div>' +
+        P.buildSnowHtml(themeKey, p.showSnowEffect) +
+        '<div class="vlsi-promo-content">' +
+          '<div class="vlsi-promo-badge">' + theme.icon + ' ' + esc(p.badge || 'Special Offer') + '</div>' +
+          '<div class="vlsi-promo-discount-pill" style="font-size:2rem;">' + esc(disc) + '</div>' +
+          '<h3 class="vlsi-promo-title" style="font-size:1.2rem;">' + esc(p.headline || 'Holiday Sale') + '</h3>' +
+          '<p class="vlsi-promo-sub" style="font-size:0.84rem;margin-bottom:14px;">' + esc(p.subheadline || '') + '</p>' +
+          countdownHtml +
+          (p.promoCode ? '<div class="vlsi-promo-code-row" style="margin-bottom:14px;"><span class="vlsi-promo-code-label">Code</span><span class="vlsi-promo-code-val">' + esc(p.promoCode) + '</span></div>' : '') +
+          '<div class="vlsi-promo-cta" style="min-height:42px;font-size:0.9rem;pointer-events:none;">' + esc(p.ctaText || 'Claim Offer') + ' &rarr;</div>' +
+          (p.footerNote ? '<p class="vlsi-promo-foot">' + esc(p.footerNote) + '</p>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  async function handleSavePromoSale(e) {
+    e.preventDefault();
+    var payload = collectPromoFromForm();
+    if (payload.discountType === 'percentage' && payload.discountValue > 90) {
+      alert('Percentage discount should be between 0% and 90%.');
+      return;
+    }
+    state.promoSale = payload;
+    var res = await CMS.save('promo_sale', payload, getAdminEmail());
+    state.dirty.promo_sale = false;
+    updatePromoLivePreview();
+    updateSyncBanner(res, 'Sale & Promo Popup');
+    toast(payload.enabled ? 'Sale popup saved & activated!' : 'Sale popup saved (disabled).');
+  }
+
+  // ==========================================================================
+  // 6. EVENT BINDING & INIT
   // ==========================================================================
   function appendRepeatRow(containerId, fields) {
     var existing = collectRepeatList(containerId);
@@ -506,17 +710,31 @@
     renderRepeatList(containerId, existing, fields);
   }
 
-  async function initCmsAdmin() {
-    state.programs = await CMS.load('programs');
-    state.testimonials = await CMS.load('testimonials');
-    state.aboutOwner = await CMS.load('about_owner');
-    state.aboutCompany = await CMS.load('about_company');
+  async function initCmsAdmin(isCloudEvent) {
+    if (isCloudEvent && state.initializedFromCloud) return;
+    if (isCloudEvent) state.initializedFromCloud = true;
 
-    renderProgramsTable();
-    populateTestimonialsCopy();
-    renderReviewsTable();
-    populateAboutOwnerForm();
-    populateAboutCompanyForm();
+    if (!state.dirty.programs || !state.programs.length) {
+      state.programs = await CMS.load('programs');
+      renderProgramsTable();
+    }
+    if (!state.dirty.testimonials || !state.testimonials) {
+      state.testimonials = await CMS.load('testimonials');
+      populateTestimonialsCopy();
+      renderReviewsTable();
+    }
+    if (!state.dirty.about_owner || !state.aboutOwner) {
+      state.aboutOwner = await CMS.load('about_owner');
+      populateAboutOwnerForm();
+    }
+    if (!state.dirty.about_company || !state.aboutCompany) {
+      state.aboutCompany = await CMS.load('about_company');
+      populateAboutCompanyForm();
+    }
+    if (!state.dirty.promo_sale || !state.promoSale) {
+      state.promoSale = await CMS.load('promo_sale');
+      populatePromoForm();
+    }
     refreshIcons();
   }
 
@@ -536,9 +754,53 @@
     var fComp = document.getElementById('formAboutCompany');
     if (fComp) fComp.addEventListener('submit', handleSaveAboutCompany);
 
+    var fPromo = document.getElementById('formPromoSale');
+    if (fPromo) {
+      fPromo.addEventListener('submit', handleSavePromoSale);
+      fPromo.addEventListener('input', updatePromoLivePreview);
+      fPromo.addEventListener('change', function () {
+        togglePromoScopeBox();
+        updatePromoLivePreview();
+      });
+    }
+
+    // Track unsaved edits on ALL CMS forms so async supabase:ready never wipes typing
+    var dirtyMap = {
+      formCmsProgram: 'programs',
+      formTestimonialsCopy: 'testimonials',
+      formWrittenReview: 'testimonials',
+      formAboutOwner: 'about_owner',
+      formAboutCompany: 'about_company',
+      formPromoSale: 'promo_sale'
+    };
+    Object.keys(dirtyMap).forEach(function (fid) {
+      var el = document.getElementById(fid);
+      if (el) el.addEventListener('input', function () { state.dirty[dirtyMap[fid]] = true; });
+    });
+
     // Delegated clicks
     document.addEventListener('click', async function (e) {
       var t = e.target;
+
+      var durBtn = t.closest('[data-promo-add-hours]');
+      if (durBtn) {
+        var hrs = parseInt(durBtn.getAttribute('data-promo-add-hours'), 10) || 24;
+        var startVal = (document.getElementById('promoStartsAt') || {}).value;
+        var baseMs = startVal ? new Date(startVal).getTime() : Date.now();
+        if (isNaN(baseMs) || baseMs < Date.now()) baseMs = Date.now();
+        var endIso = new Date(baseMs + hrs * 3600000).toISOString();
+        var endInput = document.getElementById('promoEndsAt');
+        if (endInput) endInput.value = toLocalDatetimeInputValue(endIso);
+        updatePromoLivePreview();
+        return;
+      }
+      if (t.closest('#btnResetPromoSale')) {
+        if (!confirm('Restore default Christmas & New Year sale popup preset?')) return;
+        state.promoSale = await CMS.reset('promo_sale');
+        populatePromoForm();
+        toast('Restored Christmas & New Year preset.');
+        return;
+      }
 
       if (t.closest('#btnAddNewProgram')) {
         openProgramEditor(null);
@@ -657,8 +919,8 @@
       if (t.closest('#btnAddCompTeam')) { appendRepeatRow('acTeamWrap', COMP_TEAM_FIELDS); return; }
     });
 
-    initCmsAdmin();
+    initCmsAdmin(false);
   });
 
-  global.addEventListener('supabase:ready', initCmsAdmin);
+  global.addEventListener('supabase:ready', function () { initCmsAdmin(true); });
 })(window);

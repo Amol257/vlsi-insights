@@ -1856,10 +1856,28 @@
       }
 
       window.addEventListener('storage', function(e) {
-        if (e.key === 'vlsi_custom_achievers' || e.key === 'vlsi_deleted_achievers') {
+        if (e.key === 'vlsi_custom_achievers' || e.key === 'vlsi_deleted_achievers' || (window.VlsiCMS && e.key === window.VlsiCMS.STORAGE_PREFIX + 'achievers')) {
           renderWall();
         }
       });
+
+      if (window.VlsiCMS && typeof window.VlsiCMS.load === 'function') {
+        window.VlsiCMS.load('achievers').then(function(cloudState) {
+          if (!cloudState || typeof cloudState !== 'object') return;
+          var meta = window.VlsiCMS.getMeta ? window.VlsiCMS.getMeta('achievers') : { pendingSync: false };
+          if (!meta.pendingSync && (Array.isArray(cloudState.custom) || Array.isArray(cloudState.deleted))) {
+            var nextCustom = Array.isArray(cloudState.custom) ? cloudState.custom : [];
+            var nextDeleted = Array.isArray(cloudState.deleted) ? cloudState.deleted : [];
+            if (nextCustom.length > 0 || nextDeleted.length > 0) {
+              try {
+                localStorage.setItem('vlsi_custom_achievers', JSON.stringify(nextCustom));
+                localStorage.setItem('vlsi_deleted_achievers', JSON.stringify(nextDeleted));
+              } catch (err) {}
+              renderWall();
+            }
+          }
+        }).catch(function() {});
+      }
 
       document.addEventListener('DOMContentLoaded', function() {
         renderWall();

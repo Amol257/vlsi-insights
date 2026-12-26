@@ -1590,14 +1590,15 @@
     // ================================================================
     function calcTotals(cart) {
       const subtotal = cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
+      const alreadyDiscounted = cart.some(i => i.saleApplied && i.originalPrice && i.originalPrice > i.price);
       let discount = 0;
-      if (appliedPromo) {
+      if (appliedPromo && !alreadyDiscounted) {
         if (appliedPromo.type === 'pct') discount = Math.round(subtotal * appliedPromo.value / 100);
         else discount = Math.min(appliedPromo.value, subtotal);
       }
       const afterDiscount = subtotal - discount;
       const gst = Math.round(afterDiscount * 0.18);
-      return { subtotal, discount, gst, total: afterDiscount + gst };
+      return { subtotal, discount, gst, total: afterDiscount + gst, alreadyDiscounted };
     }
 
     // ================================================================
@@ -1636,12 +1637,16 @@
 
       list.innerHTML = cart.map(item => {
         const lineTotal = (item.price || 0) * (item.qty || 1);
+        const origLine = (item.originalPrice && item.originalPrice > item.price) ? item.originalPrice * (item.qty || 1) : 0;
         const priceTxt = lineTotal > 0 ? fmt(lineTotal) : (item.priceLabel || 'Contact Us');
+        const saleMetaHtml = origLine > 0
+          ? '<span style="font-size:0.75rem;color:#94A3B8;text-decoration:line-through;margin-right:6px;">' + fmt(origLine) + '</span><span style="font-size:0.7rem;font-weight:700;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 6px;border-radius:999px;">Sale Applied' + (item.promoCode ? ' · ' + item.promoCode : '') + '</span> '
+          : '';
         return '<div class="cart-item" data-id="' + item.id + '">' +
           '<div class="cart-item__icon"><i data-lucide="cpu" style="width:22px;height:22px;"></i></div>' +
           '<div class="cart-item__body">' +
             '<div class="cart-item__name">' + item.name + '</div>' +
-            '<div class="cart-item__price">' + (item.priceLabel || fmt(item.price || 0)) + '</div>' +
+            '<div class="cart-item__price">' + saleMetaHtml + (item.priceLabel || fmt(item.price || 0)) + '</div>' +
             '<div class="cart-item__qty-row">' +
               '<button class="qty-btn" data-action="dec" data-id="' + item.id + '" aria-label="Decrease">\u2212</button>' +
               '<span class="qty-display">' + (item.qty || 1) + '</span>' +

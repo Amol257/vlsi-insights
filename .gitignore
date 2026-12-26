@@ -26,3 +26,6 @@ audit_screenshots/
 
 
 local_dev_server.js
+
+# Nested VLSI LMS repository (tracked separately at Amol257/vlsi-lms)
+lms/

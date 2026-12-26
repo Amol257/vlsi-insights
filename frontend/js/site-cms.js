@@ -3,17 +3,22 @@
  * Manages admin-editable content for:
  *   1. programs        -> programs.html
  *   2. testimonials    -> testimonials.html & about-company.html spotlight
- *   3. about_owner     -> about-owner.html (About Me)
- *   4. about_company   -> about-company.html (About Company)
+ *   3. achievers       -> testimonials.html Wall of Achievers (custom uploads & deleted defaults)
+ *   4. promo_sale      -> index.html popup, announcement bar, programs.html & cart.html discounts
+ *   5. about_owner     -> about-owner.html (About Me)
+ *   6. about_company   -> about-company.html (About Company)
+ *   7. blogs           -> blog.html & post.html
  *
  * Dual persistence:
  *   - Primary: Supabase table `site_content` (visible to all visitors globally)
- *   - Cache/Fallback: localStorage (`vlsi_cms_<key>`) for instant render & offline safety
+ *   - Cache/Fallback: localStorage (`vlsi_cms_<key>`) with timestamp & pendingSync tracking
+ *     so refreshes NEVER wipe out unsynced local edits/deletions.
  */
 (function (global) {
   'use strict';
 
   var STORAGE_PREFIX = 'vlsi_cms_';
+  var META_PREFIX = 'vlsi_cms_meta_';
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -27,6 +32,54 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
+
+  function safeUrl(url, fallback) {
+    var fb = fallback || '#';
+    var raw = String(url == null ? '' : url).trim();
+    if (!raw) return fb;
+    if (/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(raw)) return fb;
+    if (/^(https?:\/\/|\/|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:|data:image\/)/i.test(raw)) {
+      return raw;
+    }
+    return raw;
+  }
+
+  // Default end date for the seasonal Christmas & New Year promo (14 days from default seed)
+  function getDefaultPromoEndIso() {
+    var d = new Date('2027-01-03T23:59:59+05:30');
+    if (d.getTime() <= Date.now()) {
+      d = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    }
+    return d.toISOString();
+  }
+
+  var DEFAULT_PROMO_SALE = {
+    enabled: true,
+    theme: 'christmas_newyear',
+    badge: 'Christmas & New Year Special',
+    headline: 'Holiday & New Year Silicon Sale!',
+    subheadline: 'Kickstart 2027 with hands-on RTL, SystemVerilog, UVM, FPGA & Embedded training. Limited-time festive savings applied directly on our programs.',
+    discountType: 'percentage',
+    discountValue: 20,
+    promoCode: 'NEWYEAR20',
+    scope: 'all',
+    selectedProgramIds: [],
+    startsAt: '',
+    endsAt: getDefaultPromoEndIso(),
+    ctaText: 'Claim Offer & View Programs',
+    redirectUrl: 'pages/programs.html?sale=1',
+    popupDelaySeconds: 1.5,
+    frequency: 'session',
+    showAnnouncementBar: true,
+    showCountdown: true,
+    showSnowEffect: true,
+    footerNote: 'Discount auto-applies on eligible training programs.'
+  };
+
+  var DEFAULT_ACHIEVERS_STATE = {
+    custom: [],
+    deleted: []
+  };
 
   // ==========================================================================
   // DEFAULT CONTENT (Matches existing live copy 1:1)
@@ -238,32 +291,65 @@
   function setLocal(key, payload) {
     try {
       localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(payload));
-    } catch (e) {}
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: (e && e.name === 'QuotaExceededError') ? 'Browser storage is full (try a smaller image or image URL).' : (e.message || 'localStorage write failed') };
+    }
   }
 
   function removeLocal(key) {
     try {
       localStorage.removeItem(STORAGE_PREFIX + key);
+      localStorage.removeItem(META_PREFIX + key);
+    } catch (e) {}
+  }
+
+  function getMeta(key) {
+    try {
+      var raw = localStorage.getItem(META_PREFIX + key);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { updatedAt: null, pendingSync: false };
+  }
+
+  function setMeta(key, meta) {
+    try {
+      localStorage.setItem(META_PREFIX + key, JSON.stringify(meta));
     } catch (e) {}
   }
 
   function getDefault(key) {
     if (key === 'programs') return clone(global.VLSI_DEFAULT_PROGRAMS || []);
     if (key === 'testimonials') return clone(DEFAULT_TESTIMONIALS);
+    if (key === 'achievers') return clone(DEFAULT_ACHIEVERS_STATE);
+    if (key === 'promo_sale') return clone(DEFAULT_PROMO_SALE);
     if (key === 'about_owner') return clone(DEFAULT_ABOUT_OWNER);
     if (key === 'about_company') return clone(DEFAULT_ABOUT_COMPANY);
     if (key === 'blogs') return [];
+    if (key === 'admin_emails') return [];
     return {};
   }
 
   function mergeDefaults(key, data) {
     var def = getDefault(key);
-    if (!data) return def;
+    if (data == null) return def;
     if (Array.isArray(def)) {
-      if (key === 'blogs') return Array.isArray(data) ? data : [];
+      if (key === 'blogs' || key === 'admin_emails') return Array.isArray(data) ? data : [];
       return Array.isArray(data) && data.length > 0 ? data : def;
     }
-    return Object.assign({}, def, data);
+    var merged = Object.assign({}, def, data);
+    // Explicitly preserve empty arrays for user-curated lists (e.g. deleted all reviews)
+    if (key === 'testimonials' && Array.isArray(data.reviews)) {
+      merged.reviews = data.reviews;
+    }
+    if (key === 'achievers') {
+      merged.custom = Array.isArray(data.custom) ? data.custom : [];
+      merged.deleted = Array.isArray(data.deleted) ? data.deleted : [];
+    }
+    if (key === 'promo_sale') {
+      merged.selectedProgramIds = Array.isArray(data.selectedProgramIds) ? data.selectedProgramIds : [];
+    }
+    return merged;
   }
 
   /**
@@ -274,11 +360,13 @@
   }
 
   /**
-   * Async loader: fetches latest from Supabase `site_content`, updates cache,
-   * and falls back cleanly to localStorage / defaults if offline or table missing.
+   * Async loader: fetches latest from Supabase `site_content`, compares timestamps
+   * so unsynced local edits/deletions are NEVER overwritten on refresh.
    */
   async function load(key) {
-    var fallback = getCached(key);
+    var localRaw = getLocal(key);
+    var localMeta = getMeta(key);
+    var fallback = mergeDefaults(key, localRaw);
     var client = getClient();
     if (!client || !client.from) return fallback;
 
@@ -290,8 +378,20 @@
         .maybeSingle();
 
       if (!res.error && res.data && res.data.payload) {
+        var cloudTs = res.data.updated_at ? Date.parse(res.data.updated_at) : 0;
+        var localTs = localMeta.updatedAt ? Date.parse(localMeta.updatedAt) : 0;
+
+        // If the browser has newer or pending unsynced edits, keep local copy!
+        if (localRaw !== null && (localMeta.pendingSync || (localTs && cloudTs && localTs > cloudTs))) {
+          return fallback;
+        }
+
         var merged = mergeDefaults(key, res.data.payload);
         setLocal(key, merged);
+        setMeta(key, {
+          updatedAt: res.data.updated_at || new Date().toISOString(),
+          pendingSync: false
+        });
         return merged;
       }
     } catch (e) {
@@ -301,14 +401,25 @@
   }
 
   /**
-   * Saves content to localStorage immediately AND attempts Supabase upsert.
-   * Returns { ok: true, syncedToCloud: boolean, error?: string }
+   * Saves content to localStorage immediately (with timestamp + pendingSync)
+   * AND attempts Supabase upsert.
+   * Returns { ok: boolean, localSaved: boolean, syncedToCloud: boolean, error?: string }
    */
   async function save(key, payload, adminEmail) {
-    setLocal(key, payload);
+    var nowIso = new Date().toISOString();
+    var localRes = setLocal(key, payload);
+    if (localRes.ok) {
+      setMeta(key, { updatedAt: nowIso, pendingSync: true });
+    }
+
     var client = getClient();
     if (!client || !client.from) {
-      return { ok: true, syncedToCloud: false, error: 'Supabase client unavailable (saved locally).' };
+      return {
+        ok: localRes.ok,
+        localSaved: localRes.ok,
+        syncedToCloud: false,
+        error: localRes.ok ? 'Supabase client unavailable (saved locally).' : localRes.error
+      };
     }
 
     try {
@@ -319,39 +430,66 @@
             content_key: key,
             payload: payload,
             updated_by: adminEmail || 'admin',
-            updated_at: new Date().toISOString()
+            updated_at: nowIso
           },
           { onConflict: 'content_key' }
         );
 
       if (res.error) {
-        return { ok: true, syncedToCloud: false, error: res.error.message };
+        return {
+          ok: localRes.ok,
+          localSaved: localRes.ok,
+          syncedToCloud: false,
+          error: res.error.message
+        };
       }
-      return { ok: true, syncedToCloud: true };
+      if (localRes.ok) {
+        setMeta(key, { updatedAt: nowIso, pendingSync: false });
+      }
+      return { ok: true, localSaved: localRes.ok, syncedToCloud: true };
     } catch (e) {
-      return { ok: true, syncedToCloud: false, error: e.message || 'Cloud sync failed' };
+      return {
+        ok: localRes.ok,
+        localSaved: localRes.ok,
+        syncedToCloud: false,
+        error: e.message || 'Cloud sync failed'
+      };
     }
   }
 
   async function reset(key) {
-    removeLocal(key);
+    var defVal = getDefault(key);
+    var nowIso = new Date().toISOString();
+    var deletedInCloud = false;
     var client = getClient();
     if (client && client.from) {
       try {
-        await client.from('site_content').delete().eq('content_key', key);
+        var delRes = await client.from('site_content').delete().eq('content_key', key);
+        if (!delRes || !delRes.error) deletedInCloud = true;
       } catch (e) {}
     }
-    return getDefault(key);
+    if (deletedInCloud) {
+      removeLocal(key);
+    } else {
+      // Keep reset state locally with pendingSync so refresh NEVER brings back old cloud row
+      setLocal(key, defVal);
+      setMeta(key, { updatedAt: nowIso, pendingSync: true });
+    }
+    return defVal;
   }
 
   global.VlsiCMS = {
     STORAGE_PREFIX: STORAGE_PREFIX,
+    META_PREFIX: META_PREFIX,
     DEFAULT_TESTIMONIALS: DEFAULT_TESTIMONIALS,
+    DEFAULT_PROMO_SALE: DEFAULT_PROMO_SALE,
     DEFAULT_ABOUT_OWNER: DEFAULT_ABOUT_OWNER,
     DEFAULT_ABOUT_COMPANY: DEFAULT_ABOUT_COMPANY,
     escapeHtml: escapeHtml,
+    safeUrl: safeUrl,
     getDefault: getDefault,
     getCached: getCached,
+    getMeta: getMeta,
     load: load,
     save: save,
     reset: reset
