@@ -14,32 +14,32 @@
   var THEMES = {
     christmas_newyear: {
       label: 'Christmas & New Year',
-      icon: '🎄',
-      flakeGlyphs: ['❄', '✦', '✧', '·', '❅'],
+      icon: '',
+      flakeGlyphs: ['·', '•', '✧'],
       ribbonClass: ''
     },
     diwali: {
       label: 'Diwali / Festive Gold',
-      icon: '🪔',
-      flakeGlyphs: ['✦', '✧', '•', '✨'],
+      icon: '',
+      flakeGlyphs: ['·', '✧'],
       ribbonClass: 'program-sale-ribbon--gold'
     },
     summer: {
       label: 'Summer / Teal Glow',
-      icon: '☀',
-      flakeGlyphs: ['✦', '•', '∘'],
+      icon: '',
+      flakeGlyphs: ['·'],
       ribbonClass: ''
     },
     minimal: {
       label: 'Brand Minimal',
-      icon: '◆',
+      icon: '',
       flakeGlyphs: [],
       ribbonClass: ''
     },
     flash: {
       label: 'Flash Sale Urgency',
-      icon: '⚡',
-      flakeGlyphs: ['✦', '•'],
+      icon: '',
+      flakeGlyphs: ['·'],
       ribbonClass: ''
     }
   };
@@ -165,12 +165,12 @@
     var t = THEMES[themeKey] || THEMES.christmas_newyear;
     if (!t.flakeGlyphs || !t.flakeGlyphs.length) return '';
     var html = '<div class="vlsi-promo-snow" aria-hidden="true">';
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < 10; i++) {
       var glyph = t.flakeGlyphs[i % t.flakeGlyphs.length];
-      var left = (i * 6.4 + (i % 3) * 1.5) % 98;
-      var dur = (6 + (i % 5) * 1.4).toFixed(1);
-      var delay = ((i * 0.6) % 5).toFixed(1);
-      var size = 10 + (i % 4) * 3;
+      var left = i < 5 ? (4 + i * 3.5) : (81 + (i - 5) * 3.8);
+      var dur = (9 + (i % 4) * 2.2).toFixed(1);
+      var delay = ((i * 1.1) % 6).toFixed(1);
+      var size = 9 + (i % 3) * 2;
       html += '<span class="vlsi-promo-flake" style="left:' + left + '%;font-size:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;">' + glyph + '</span>';
     }
     html += '</div>';
@@ -286,13 +286,14 @@
     var disc = getDiscountLabel(promo);
     var href = buildRedirectHref(promo, isRootPage);
 
+    var badgePrefix = theme.icon ? theme.icon + ' ' : '';
     bar.innerHTML =
-      '<span class="vlsi-promo-bar__badge">' + theme.icon + ' ' + esc(disc) + '</span>' +
-      '<span class="vlsi-promo-bar__text">' + esc(promo.headline || promo.badge || 'Special Offer Live!') +
-        (promo.promoCode ? ' &middot; Use code <strong>' + esc(promo.promoCode.toUpperCase()) + '</strong>' : '') +
+      '<span class="vlsi-promo-bar__badge">' + badgePrefix + esc(disc) + '</span>' +
+      '<span class="vlsi-promo-bar__text">' + esc(promo.headline || promo.badge || 'Special Offer Live') +
+        (promo.promoCode ? ' &middot; Code <strong>' + esc(promo.promoCode.toUpperCase()) + '</strong>' : '') +
       '</span>' +
       (promo.showCountdown && promo.endsAt ? '<span class="vlsi-promo-bar__timer" id="vlsiPromoBarTimer">--d --h --m --s</span>' : '') +
-      '<a href="' + esc(href) + '" class="vlsi-promo-bar__cta">' + esc(promo.ctaText || 'View Programs') + ' &rarr;</a>' +
+      '<a href="' + esc(href) + '" class="vlsi-promo-bar__cta">' + esc(promo.ctaText || 'View programs') + ' &rarr;</a>' +
       '<button type="button" class="vlsi-promo-bar__close" aria-label="Dismiss announcement">&times;</button>';
 
     document.body.insertBefore(bar, document.body.firstChild);
@@ -360,19 +361,20 @@
         '</div>';
     }
 
+    var modalBadgePrefix = theme.icon ? theme.icon + ' ' : '';
     backdrop.innerHTML =
       '<div class="vlsi-promo-modal">' +
         '<div class="vlsi-promo-garland" aria-hidden="true"></div>' +
         buildSnowHtml(themeKey, promo.showSnowEffect !== false) +
         '<button type="button" class="vlsi-promo-close" aria-label="Close offer popup">&times;</button>' +
         '<div class="vlsi-promo-content">' +
-          '<div class="vlsi-promo-badge">' + theme.icon + ' ' + esc(promo.badge || 'Limited-Time Offer') + '</div>' +
+          '<div class="vlsi-promo-badge">' + modalBadgePrefix + esc(promo.badge || 'Limited-time offer') + '</div>' +
           '<div class="vlsi-promo-discount-pill">' + esc(disc) + '</div>' +
-          '<h2 class="vlsi-promo-title" id="vlsiPromoModalTitle">' + esc(promo.headline || 'Special Training Sale') + '</h2>' +
+          '<h2 class="vlsi-promo-title" id="vlsiPromoModalTitle">' + esc(promo.headline || 'Seasonal Training Sale') + '</h2>' +
           '<p class="vlsi-promo-sub">' + esc(promo.subheadline || '') + '</p>' +
           countdownHtml +
           codeHtml +
-          '<a href="' + esc(href) + '" class="vlsi-promo-cta" id="vlsiPromoCtaBtn">' + esc(promo.ctaText || 'Claim Offer & View Programs') + ' &rarr;</a>' +
+          '<a href="' + esc(href) + '" class="vlsi-promo-cta" id="vlsiPromoCtaBtn">' + esc(promo.ctaText || 'View discounted programs') + ' <span aria-hidden="true">&rarr;</span></a>' +
           (promo.footerNote ? '<p class="vlsi-promo-foot">' + esc(promo.footerNote) + '</p>' : '') +
         '</div>' +
       '</div>';
@@ -458,15 +460,16 @@
       ? 'Applied on selected training tracks below.'
       : 'Auto-applied on all priced training programs below.';
 
+    var bannerBadgePrefix = theme.icon ? theme.icon + ' ' : '';
     banner.innerHTML =
       '<div class="vlsi-programs-sale-banner__left">' +
-        '<span class="vlsi-programs-sale-banner__badge">' + theme.icon + ' ' + esc(promo.badge || 'Active Sale') + ' &middot; ' + esc(disc) + '</span>' +
-        '<h3 class="vlsi-programs-sale-banner__title">' + esc(promo.headline || 'Limited-Time Discount Applied') + '</h3>' +
+        '<span class="vlsi-programs-sale-banner__badge">' + bannerBadgePrefix + esc(promo.badge || 'Active sale') + ' &middot; ' + esc(disc) + '</span>' +
+        '<h3 class="vlsi-programs-sale-banner__title">' + esc(promo.headline || 'Limited-time discount applied') + '</h3>' +
         '<p class="vlsi-programs-sale-banner__sub">' + esc(scopeText) + '</p>' +
       '</div>' +
       '<div class="vlsi-programs-sale-banner__right">' +
         (promo.promoCode ? '<div class="vlsi-promo-code-row" style="margin:0;"><span class="vlsi-promo-code-label">Code</span><span class="vlsi-promo-code-val">' + esc(promo.promoCode.toUpperCase()) + '</span><button type="button" class="vlsi-promo-copy-btn" data-copy-code="' + esc(promo.promoCode.toUpperCase()) + '">Copy</button></div>' : '') +
-        (promo.showCountdown && promo.endsAt ? '<span class="vlsi-promo-bar__timer" id="vlsiProgramsSaleTimer" style="font-size:0.88rem;padding:7px 12px;">--d --h --m --s</span>' : '') +
+        (promo.showCountdown && promo.endsAt ? '<span class="vlsi-promo-bar__timer" id="vlsiProgramsSaleTimer" style="font-size:0.84rem;padding:7px 12px;">--d --h --m --s</span>' : '') +
       '</div>';
 
     host.parentNode.insertBefore(banner, host);

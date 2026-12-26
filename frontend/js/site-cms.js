@@ -56,9 +56,9 @@
   var DEFAULT_PROMO_SALE = {
     enabled: true,
     theme: 'christmas_newyear',
-    badge: 'Christmas & New Year Special',
-    headline: 'Holiday & New Year Silicon Sale!',
-    subheadline: 'Kickstart 2027 with hands-on RTL, SystemVerilog, UVM, FPGA & Embedded training. Limited-time festive savings applied directly on our programs.',
+    badge: 'Christmas & New Year offer',
+    headline: 'Holiday & New Year Silicon Sale',
+    subheadline: 'Start 2027 with hands-on RTL, SystemVerilog, UVM, FPGA, and Embedded training. Savings apply automatically on eligible programs.',
     discountType: 'percentage',
     discountValue: 20,
     promoCode: 'NEWYEAR20',
@@ -66,14 +66,14 @@
     selectedProgramIds: [],
     startsAt: '',
     endsAt: getDefaultPromoEndIso(),
-    ctaText: 'Claim Offer & View Programs',
+    ctaText: 'View discounted programs',
     redirectUrl: 'pages/programs.html?sale=1',
     popupDelaySeconds: 1.5,
     frequency: 'session',
     showAnnouncementBar: true,
     showCountdown: true,
     showSnowEffect: true,
-    footerNote: 'Discount auto-applies on eligible training programs.'
+    footerNote: 'Discount auto-applies on eligible training programs'
   };
 
   var DEFAULT_ACHIEVERS_STATE = {

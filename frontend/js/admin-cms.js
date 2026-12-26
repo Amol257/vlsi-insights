@@ -674,13 +674,13 @@
         '<div class="vlsi-promo-garland"></div>' +
         P.buildSnowHtml(themeKey, p.showSnowEffect) +
         '<div class="vlsi-promo-content">' +
-          '<div class="vlsi-promo-badge">' + theme.icon + ' ' + esc(p.badge || 'Special Offer') + '</div>' +
-          '<div class="vlsi-promo-discount-pill" style="font-size:2rem;">' + esc(disc) + '</div>' +
-          '<h3 class="vlsi-promo-title" style="font-size:1.2rem;">' + esc(p.headline || 'Holiday Sale') + '</h3>' +
-          '<p class="vlsi-promo-sub" style="font-size:0.84rem;margin-bottom:14px;">' + esc(p.subheadline || '') + '</p>' +
+          '<div class="vlsi-promo-badge">' + (theme.icon ? theme.icon + ' ' : '') + esc(p.badge || 'Limited-time offer') + '</div>' +
+          '<div class="vlsi-promo-discount-pill" style="font-size:2.35rem;">' + esc(disc) + '</div>' +
+          '<h3 class="vlsi-promo-title" style="font-size:1.15rem;">' + esc(p.headline || 'Seasonal Training Sale') + '</h3>' +
+          '<p class="vlsi-promo-sub" style="font-size:0.84rem;margin-bottom:18px;">' + esc(p.subheadline || '') + '</p>' +
           countdownHtml +
           (p.promoCode ? '<div class="vlsi-promo-code-row" style="margin-bottom:14px;"><span class="vlsi-promo-code-label">Code</span><span class="vlsi-promo-code-val">' + esc(p.promoCode) + '</span></div>' : '') +
-          '<div class="vlsi-promo-cta" style="min-height:42px;font-size:0.9rem;pointer-events:none;">' + esc(p.ctaText || 'Claim Offer') + ' &rarr;</div>' +
+          '<div class="vlsi-promo-cta" style="min-height:42px;font-size:0.875rem;pointer-events:none;">' + esc(p.ctaText || 'View discounted programs') + ' <span aria-hidden="true">&rarr;</span></div>' +
           (p.footerNote ? '<p class="vlsi-promo-foot">' + esc(p.footerNote) + '</p>' : '') +
         '</div>' +
       '</div>';
