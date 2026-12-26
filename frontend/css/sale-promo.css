@@ -248,24 +248,106 @@
   z-index: 3;
 }
 
-/* Subtle edge-only ambient snow dots (never crosses headline or countdown) */
+/* Subtle edge-only ambient snow (real thin geometric flakes tucked to edges) */
 .vlsi-promo-snow {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
   z-index: 1;
-  mask-image: radial-gradient(ellipse 68% 68% at 50% 48%, transparent 45%, black 100%);
-  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 48%, transparent 45%, black 100%);
+  mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 42%, black 100%);
+  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 42%, black 100%);
 }
 
 .vlsi-promo-flake {
   position: absolute;
-  top: -10px;
-  color: var(--promo-text);
-  opacity: 0.28;
+  top: -16px;
+  color: rgba(245, 247, 246, 0.55);
   user-select: none;
   animation: vlsiPromoFall linear infinite;
+}
+
+.vlsi-promo-flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tailored Holiday Corner Sprigs (architectural spruce + cranberry accent) */
+.vlsi-promo-corner {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+}
+
+.vlsi-promo-corner--tl {
+  top: 0;
+  left: 0;
+  width: 104px;
+  height: 104px;
+}
+
+.vlsi-promo-corner--br {
+  bottom: 0;
+  right: 0;
+  width: 104px;
+  height: 104px;
+  transform: rotate(180deg);
+}
+
+/* Subtle crimson holiday seal rule inside Christmas & New Year modal */
+.vlsi-promo-theme-christmas_newyear .vlsi-promo-garland {
+  height: 3px;
+  background: linear-gradient(90deg, #9e2a2b 0%, #e5c166 50%, #9e2a2b 100%);
+  opacity: 0.95;
+}
+
+.vlsi-promo-theme-christmas_newyear .vlsi-promo-badge {
+  background: rgba(158, 42, 43, 0.24);
+  border-color: rgba(229, 193, 102, 0.34);
+  color: #f3dfb0;
+}
+
+/* Holiday × Semiconductor Centerpiece Emblem */
+.vlsi-promo-emblem {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--promo-border);
+  color: var(--promo-accent);
+}
+
+.vlsi-promo-emblem svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+/* Small subtle star divider beside year tag */
+.vlsi-promo-year-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--promo-subtle);
+  margin: -6px 0 12px;
+}
+
+.vlsi-promo-year-tag::before,
+.vlsi-promo-year-tag::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--promo-border);
 }
 
 @keyframes vlsiPromoFall {
@@ -621,15 +703,108 @@
   }
 }
 
+/* ==========================================================================
+   SITE-WIDE SEASONAL AMBIENCE (Tied to active promo_sale theme)
+   ========================================================================== */
+body[data-vlsi-seasonal="christmas_newyear"] .hero-section {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 88% 12%, rgba(229, 193, 102, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 10% 85%, rgba(12, 34, 27, 0.045) 0%, transparent 70%);
+}
+
+body[data-vlsi-seasonal="christmas_newyear"] header,
+body[data-vlsi-seasonal="christmas_newyear"] .site-header,
+body[data-vlsi-seasonal="christmas_newyear"] nav.navbar {
+  border-bottom-color: rgba(229, 193, 102, 0.35);
+}
+
+.vlsi-hero-season-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-bottom: 18px;
+  background: #0c221b;
+  color: #f5f7f6 !important;
+  border: 1px solid rgba(229, 193, 102, 0.35);
+  border-radius: 999px;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+  transition: opacity 160ms var(--promo-ease-out), transform 120ms var(--promo-ease-out);
+}
+
+.vlsi-hero-season-pill:hover {
+  opacity: 0.92;
+}
+
+.vlsi-hero-season-pill:active {
+  transform: scale(0.985);
+}
+
+.vlsi-hero-season-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e5c166;
+  flex-shrink: 0;
+}
+
+.vlsi-hero-season-pill__accent {
+  color: #e5c166;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.74rem;
+}
+
+/* Fixed ambient snowfall layer — subtle outer-margin drift, never blocks clicks */
+.vlsi-seasonal-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+  mask-image: linear-gradient(90deg, black 0%, rgba(0, 0, 0, 0.25) 22%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.25) 78%, black 100%);
+  -webkit-mask-image: linear-gradient(90deg, black 0%, rgba(0, 0, 0, 0.25) 22%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.25) 78%, black 100%);
+}
+
+.vlsi-seasonal-flake {
+  position: fixed;
+  top: -12px;
+  border-radius: 999px;
+  background: rgba(12, 34, 27, 0.22);
+  box-shadow: 0 0 0 1px rgba(229, 193, 102, 0.18);
+  animation: vlsiSiteSnowFall linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes vlsiSiteSnowFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  12% { opacity: 0.75; }
+  88% { opacity: 0.6; }
+  100% {
+    transform: translate3d(28px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .vlsi-promo-flake {
+  .vlsi-promo-flake,
+  .vlsi-seasonal-snow {
     animation: none !important;
-    display: none;
+    display: none !important;
   }
   .vlsi-promo-modal,
   .vlsi-promo-backdrop,
   .vlsi-promo-cta,
-  .vlsi-promo-copy-btn {
+  .vlsi-promo-copy-btn,
+  .vlsi-hero-season-pill {
     transition: none !important;
   }
 }

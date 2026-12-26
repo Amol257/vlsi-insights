@@ -669,13 +669,17 @@
         '</div>';
     }
 
+    var art = typeof P.buildThemeArtHtml === 'function' ? P.buildThemeArtHtml(themeKey) : { corners: '', emblem: '', yearTag: '' };
     stage.innerHTML =
       '<div class="vlsi-promo-modal vlsi-promo-theme-' + themeKey + '" style="transform:none;max-width:100%;padding:26px 20px 20px;">' +
         '<div class="vlsi-promo-garland"></div>' +
+        art.corners +
         P.buildSnowHtml(themeKey, p.showSnowEffect) +
         '<div class="vlsi-promo-content">' +
+          art.emblem +
           '<div class="vlsi-promo-badge">' + (theme.icon ? theme.icon + ' ' : '') + esc(p.badge || 'Limited-time offer') + '</div>' +
           '<div class="vlsi-promo-discount-pill" style="font-size:2.35rem;">' + esc(disc) + '</div>' +
+          art.yearTag +
           '<h3 class="vlsi-promo-title" style="font-size:1.15rem;">' + esc(p.headline || 'Seasonal Training Sale') + '</h3>' +
           '<p class="vlsi-promo-sub" style="font-size:0.84rem;margin-bottom:18px;">' + esc(p.subheadline || '') + '</p>' +
           countdownHtml +

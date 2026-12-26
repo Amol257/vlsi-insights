@@ -160,18 +160,70 @@
     };
   }
 
+  var SNOWFLAKE_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">' +
+      '<line x1="12" y1="2" x2="12" y2="22"/>' +
+      '<line x1="2" y1="12" x2="22" y2="12"/>' +
+      '<line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/>' +
+      '<line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>' +
+      '<polyline points="9.5,4.5 12,7 14.5,4.5"/>' +
+      '<polyline points="9.5,19.5 12,17 14.5,19.5"/>' +
+    '</svg>';
+
+  var SPRIG_SVG =
+    '<svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M-4 -4 C18 18, 36 28, 66 34" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M-4 -4 C14 22, 24 44, 30 72" stroke="#2d6a4f" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M18 14 L26 4 M24 18 L36 12 M34 24 L42 13 M42 28 L52 19 M50 31 L60 24" stroke="#40916c" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="M14 20 L4 28 M18 28 L8 38 M22 38 L11 49 M26 48 L16 60" stroke="#40916c" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="22" cy="22" r="3.4" fill="#9e2a2b"/>' +
+      '<circle cx="29" cy="19" r="2.8" fill="#b53334"/>' +
+      '<circle cx="25" cy="28" r="2.6" fill="#8b2223"/>' +
+      '<circle cx="66" cy="34" r="1.8" fill="#e5c166" opacity="0.85"/>' +
+      '<circle cx="30" cy="72" r="1.8" fill="#e5c166" opacity="0.85"/>' +
+    '</svg>';
+
+  var EMBLEM_CHRISTMAS_SVG =
+    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' +
+      /* New Year 4-point star at apex */
+      '<path d="M20 3 L21.4 6.6 L25 8 L21.4 9.4 L20 13 L18.6 9.4 L15 8 L18.6 6.6 Z" fill="currentColor" stroke="none"/>' +
+      /* Crisp symmetrical pine silhouette */
+      '<path d="M20 14 L12.5 22.5 H16.5 L10 30 H30 L23.5 22.5 H27.5 Z"/>' +
+      /* Trunk */
+      '<line x1="20" y1="30" x2="20" y2="35"/>' +
+      '<line x1="16" y1="35" x2="24" y2="35"/>' +
+      /* Minimal ornament / solder-pad nodes */
+      '<circle cx="17" cy="26" r="1.3" fill="#b53334" stroke="none"/>' +
+      '<circle cx="23" cy="26" r="1.3" fill="currentColor" stroke="none"/>' +
+      '<circle cx="20" cy="20" r="1.1" fill="#b53334" stroke="none"/>' +
+    '</svg>';
+
+  function buildThemeArtHtml(themeKey) {
+    if (themeKey === 'christmas_newyear') {
+      return {
+        corners:
+          '<div class="vlsi-promo-corner vlsi-promo-corner--tl" aria-hidden="true">' + SPRIG_SVG + '</div>' +
+          '<div class="vlsi-promo-corner vlsi-promo-corner--br" aria-hidden="true">' + SPRIG_SVG + '</div>',
+        emblem: '<div class="vlsi-promo-emblem" aria-hidden="true">' + EMBLEM_CHRISTMAS_SVG + '</div>',
+        yearTag: '<div class="vlsi-promo-year-tag" aria-hidden="true">2026 &rarr; 2027</div>'
+      };
+    }
+    return { corners: '', emblem: '', yearTag: '' };
+  }
+
   function buildSnowHtml(themeKey, enabled) {
     if (!enabled) return '';
-    var t = THEMES[themeKey] || THEMES.christmas_newyear;
+    var t = THEMES[themeKey] ? THEMES[themeKey] : THEMES.christmas_newyear;
     if (!t.flakeGlyphs || !t.flakeGlyphs.length) return '';
+    var isXmas = themeKey === 'christmas_newyear';
     var html = '<div class="vlsi-promo-snow" aria-hidden="true">';
     for (var i = 0; i < 10; i++) {
-      var glyph = t.flakeGlyphs[i % t.flakeGlyphs.length];
-      var left = i < 5 ? (4 + i * 3.5) : (81 + (i - 5) * 3.8);
+      var left = i < 5 ? (3 + i * 3.8) : (80 + (i - 5) * 4);
       var dur = (9 + (i % 4) * 2.2).toFixed(1);
       var delay = ((i * 1.1) % 6).toFixed(1);
-      var size = 9 + (i % 3) * 2;
-      html += '<span class="vlsi-promo-flake" style="left:' + left + '%;font-size:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;">' + glyph + '</span>';
+      var size = isXmas ? (11 + (i % 3) * 4) : (9 + (i % 3) * 2);
+      var content = isXmas ? SNOWFLAKE_SVG : t.flakeGlyphs[i % t.flakeGlyphs.length];
+      html += '<span class="vlsi-promo-flake" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;font-size:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;">' + content + '</span>';
     }
     html += '</div>';
     return html;
@@ -362,14 +414,18 @@
     }
 
     var modalBadgePrefix = theme.icon ? theme.icon + ' ' : '';
+    var art = buildThemeArtHtml(themeKey);
     backdrop.innerHTML =
       '<div class="vlsi-promo-modal">' +
         '<div class="vlsi-promo-garland" aria-hidden="true"></div>' +
+        art.corners +
         buildSnowHtml(themeKey, promo.showSnowEffect !== false) +
         '<button type="button" class="vlsi-promo-close" aria-label="Close offer popup">&times;</button>' +
         '<div class="vlsi-promo-content">' +
+          art.emblem +
           '<div class="vlsi-promo-badge">' + modalBadgePrefix + esc(promo.badge || 'Limited-time offer') + '</div>' +
           '<div class="vlsi-promo-discount-pill">' + esc(disc) + '</div>' +
+          art.yearTag +
           '<h2 class="vlsi-promo-title" id="vlsiPromoModalTitle">' + esc(promo.headline || 'Seasonal Training Sale') + '</h2>' +
           '<p class="vlsi-promo-sub">' + esc(promo.subheadline || '') + '</p>' +
           countdownHtml +
@@ -496,6 +552,58 @@
     }
   }
 
+  function renderSeasonalAmbience(promo, isRootPage) {
+    var existingSnow = document.getElementById('vlsiSeasonalSnow');
+    if (existingSnow) existingSnow.remove();
+    var existingPill = document.getElementById('vlsiHeroSeasonPill');
+    if (existingPill) existingPill.remove();
+
+    if (!isCampaignActive(promo)) {
+      document.body.removeAttribute('data-vlsi-seasonal');
+      return;
+    }
+
+    var themeKey = THEMES[promo.theme] ? promo.theme : 'christmas_newyear';
+    document.body.setAttribute('data-vlsi-seasonal', themeKey);
+
+    // Subtle fixed ambient snowfall for Christmas & New Year theme
+    if (themeKey === 'christmas_newyear' && promo.showSnowEffect !== false) {
+      var snow = document.createElement('div');
+      snow.id = 'vlsiSeasonalSnow';
+      snow.className = 'vlsi-seasonal-snow';
+      snow.setAttribute('aria-hidden', 'true');
+      var html = '';
+      for (var i = 0; i < 18; i++) {
+        var left = (i * 5.7 + (i % 3) * 1.4) % 98;
+        var size = 3 + (i % 3) * 2;
+        var dur = (11 + (i % 5) * 2.6).toFixed(1);
+        var delay = ((i * 1.3) % 10).toFixed(1);
+        html += '<span class="vlsi-seasonal-flake" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;"></span>';
+      }
+      snow.innerHTML = html;
+      document.body.appendChild(snow);
+    }
+
+    // Quiet seasonal offer pill right above hero headline on Home page
+    if (isRootPage) {
+      var heroContent = document.querySelector('.hero-content');
+      var headline = heroContent && heroContent.querySelector('.hero-headline');
+      if (heroContent && headline) {
+        var pill = document.createElement('a');
+        pill.id = 'vlsiHeroSeasonPill';
+        pill.className = 'vlsi-hero-season-pill';
+        pill.href = buildRedirectHref(promo, true);
+        var disc = getDiscountLabel(promo);
+        pill.innerHTML =
+          '<span class="vlsi-hero-season-pill__dot" aria-hidden="true"></span>' +
+          '<span>' + esc(promo.badge || 'Seasonal offer') + '</span>' +
+          (disc ? '<span class="vlsi-hero-season-pill__accent">' + esc(disc) + '</span>' : '') +
+          '<span aria-hidden="true" style="opacity:0.65;">&rarr;</span>';
+        heroContent.insertBefore(pill, headline);
+      }
+    }
+  }
+
   function initHome(options) {
     var opts = options || {};
     var urlParams = new URLSearchParams(window.location.search);
@@ -503,6 +611,7 @@
 
     function apply(promo) {
       clearPromoTimers();
+      renderSeasonalAmbience(promo, true);
       renderAnnouncementBar(promo, true);
       renderPopupModal(promo, true, forcePreview);
     }
@@ -521,6 +630,7 @@
   function initProgramsPage(onPromoUpdate) {
     function apply(promo) {
       clearPromoTimers();
+      renderSeasonalAmbience(promo, false);
       renderAnnouncementBar(promo, false);
       renderProgramsSaleBanner(promo, 'programCardsContainer');
       if (typeof onPromoUpdate === 'function') onPromoUpdate(promo);
@@ -547,6 +657,7 @@
     calcDiscountedPrice: calcDiscountedPrice,
     formatINR: formatINR,
     getTimeLeft: getTimeLeft,
+    buildThemeArtHtml: buildThemeArtHtml,
     buildSnowHtml: buildSnowHtml,
     renderAnnouncementBar: renderAnnouncementBar,
     renderPopupModal: renderPopupModal,
