@@ -4233,6 +4233,12 @@
     // -------------------------------------------------------------------------
     const programCardsContainer = document.getElementById('programCardsContainer');
     const programSelect = document.getElementById('programSelect');
+    const esc = (window.VlsiCMS && window.VlsiCMS.escapeHtml)
+      ? window.VlsiCMS.escapeHtml
+      : (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const safeUrl = (window.VlsiCMS && window.VlsiCMS.safeUrl)
+      ? window.VlsiCMS.safeUrl
+      : (u, fb) => { const d = fb !== undefined ? fb : ''; const raw = String(u == null ? '' : u).trim(); if (!raw) return d; const norm = raw.replace(/[\u0000-\u001F\u007F]+/g, ''); if (/^(javascript|vbscript|file):/i.test(norm)) return d; if (/^data:/i.test(norm)) return /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(norm) ? raw : d; if (/^(https?:\/\/|\/(?![\/\\])|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:)/i.test(norm)) return raw; if (/^[^:/?#\\]+(?:[/?#]|$)/.test(raw)) return raw; return d; };
 
     function renderPrograms() {
       if (!programCardsContainer) return;
@@ -4288,18 +4294,18 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span>${topic}</span>
+            <span>${esc(topic)}</span>
           </li>
         `).join('') : '';
 
         const highlightHtml = prog.highlightBadge ? `
           <div style="margin-top: 8px; margin-bottom: 4px;">
-            <span class="badge-highlight">${prog.highlightBadge}</span>
+            <span class="badge-highlight">${esc(prog.highlightBadge)}</span>
           </div>
         ` : '';
 
         const subtitleHtml = prog.subtitle ? `
-          <div class="program-card__subtitle">${prog.subtitle}</div>
+          <div class="program-card__subtitle">${esc(prog.subtitle)}</div>
         ` : '';
 
         const promo = (window.VlsiPromo && typeof window.VlsiPromo.getCampaign === 'function') ? window.VlsiPromo.getCampaign() : null;
@@ -4311,45 +4317,46 @@
           ? (pricing.final.toLocaleString('en-IN') + '/-')
           : (prog.price || 'Inquire');
         const priceHtml = pricing.hasDiscount
-          ? `<span class="program-price-discount-wrap"><span class="program-price-original">${window.VlsiPromo.formatINR(pricing.original)}</span><span class="program-price-sale">${window.VlsiPromo.formatINR(pricing.final)}</span></span>`
-          : (prog.price ? `<span class="badge-price">${prog.price}</span>` : '');
+          ? `<span class="program-price-discount-wrap"><span class="program-price-original">${esc(window.VlsiPromo.formatINR(pricing.original))}</span><span class="program-price-sale">${esc(window.VlsiPromo.formatINR(pricing.final))}</span></span>`
+          : (prog.price ? `<span class="badge-price">${esc(prog.price)}</span>` : '');
         const saleRibbonHtml = pricing.hasDiscount
-          ? `<div style="margin-top:8px;margin-bottom:4px;"><span class="program-sale-ribbon">${(window.VlsiPromo.THEMES[promo.theme] || {}).icon || '🎉'} ${pricing.label}${promo.promoCode ? ' · ' + promo.promoCode : ''}</span></div>`
+          ? `<div style="margin-top:8px;margin-bottom:4px;"><span class="program-sale-ribbon">${esc((window.VlsiPromo.THEMES[promo.theme] || {}).icon || '')} ${esc(pricing.label)}${promo.promoCode ? ' · ' + esc(promo.promoCode) : ''}</span></div>`
           : '';
 
+        const safeBrochure = prog.brochure ? safeUrl(prog.brochure, '') : '';
         const footerHtml = prog.isNameOnly ? `
           <div class="program-card__footer">
             <span style="font-size: 0.75rem; color: var(--text-lo); font-weight: 500;">Sub-Job Profile Track</span>
-            <button type="button" class="enroll-card-btn" data-program-name="${prog.title}">
+            <button type="button" class="enroll-card-btn" data-program-name="${esc(prog.title)}">
               Inquire
             </button>
           </div>
         ` : `
           <div class="program-card__footer">
             <div style="display: flex; align-items: center; gap: 8px;">
-              ${prog.brochure ? `
-              <button type="button" class="view-brochure-btn preview-brochure-trigger" data-brochure="${prog.brochure}" data-title="${prog.brochureTitle || prog.title + ' Brochure'}" title="View Official Flyer">
+              ${safeBrochure ? `
+              <button type="button" class="view-brochure-btn preview-brochure-trigger" data-brochure="${esc(safeBrochure)}" data-title="${esc(prog.brochureTitle || prog.title + ' Brochure')}" title="View Official Flyer">
                 <i data-lucide="file-text" class="icon-xs"></i>
                 <span>Brochure</span>
               </button>` : ''}
-              <button type="button" class="view-curriculum-btn" data-program-id="${prog.id}">
+              <button type="button" class="view-curriculum-btn" data-program-id="${esc(prog.id)}">
                 <span>Curriculum</span>
                 <i data-lucide="arrow-right" class="icon-sm"></i>
               </button>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
-              <button type="button" class="enroll-card-btn" data-program-name="${prog.title}">
+              <button type="button" class="enroll-card-btn" data-program-name="${esc(prog.title)}">
                 Enroll
               </button>
               ${prog.priceNum && prog.priceNum > 0 ? `
               <button type="button" class="add-to-cart-btn" 
-                data-program-id="${prog.id}" 
-                data-program-name="${prog.title}"
+                data-program-id="${esc(prog.id)}" 
+                data-program-name="${esc(prog.title)}"
                 data-program-price="${effectivePriceNum}"
-                data-program-original-price="${prog.priceNum || 0}"
+                data-program-original-price="${Number(prog.priceNum) || 0}"
                 data-program-sale-applied="${pricing.hasDiscount ? 'true' : 'false'}"
-                data-program-promo-code="${pricing.hasDiscount && promo && promo.promoCode ? promo.promoCode : ''}"
-                data-program-price-label="${effectivePriceLabel}" title="Add to Cart">
+                data-program-promo-code="${pricing.hasDiscount && promo && promo.promoCode ? esc(promo.promoCode) : ''}"
+                data-program-price-label="${esc(effectivePriceLabel)}" title="Add to Cart">
                 <i data-lucide="shopping-cart" style="width:14px;height:14px;"></i>
               </button>` : ''}
             </div>
@@ -4359,20 +4366,20 @@
         card.innerHTML = `
           <div>
             <div class="program-card__header">
-              <span class="badge-teal">${prog.categoryLabel}</span>
+              <span class="badge-teal">${esc(prog.categoryLabel)}</span>
               <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                <span class="badge-duration">${prog.duration}</span>
+                <span class="badge-duration">${esc(prog.duration)}</span>
                 ${priceHtml}
               </div>
             </div>
             ${highlightHtml}
             ${saleRibbonHtml}
             <div class="program-card__icon-box">
-              <i data-lucide="${prog.icon}"></i>
+              <i data-lucide="${esc(prog.icon)}"></i>
             </div>
-            <h3 class="program-card__title">${prog.title}</h3>
+            <h3 class="program-card__title">${esc(prog.title)}</h3>
             ${subtitleHtml}
-            <p class="program-card__desc">${prog.description}</p>
+            <p class="program-card__desc">${esc(prog.description)}</p>
             <ul class="program-card__topics">
               ${topicsHtml}
             </ul>
@@ -4599,7 +4606,7 @@
           ? window.VlsiPromo.calcDiscountedPrice(prog.priceNum, promo, prog.id)
           : { hasDiscount: false };
         if (pricing.hasDiscount) {
-          drawerPrice.innerHTML = '<span style="text-decoration:line-through;opacity:0.65;margin-right:6px;font-weight:500;">' + window.VlsiPromo.formatINR(pricing.original) + '</span><span>' + window.VlsiPromo.formatINR(pricing.final) + ' (' + pricing.label + ')</span>';
+          drawerPrice.innerHTML = '<span style="text-decoration:line-through;opacity:0.65;margin-right:6px;font-weight:500;">' + esc(window.VlsiPromo.formatINR(pricing.original)) + '</span><span>' + esc(window.VlsiPromo.formatINR(pricing.final)) + ' (' + esc(pricing.label) + ')</span>';
         } else {
           drawerPrice.textContent = prog.price || 'Enrollment Open';
         }
@@ -4629,13 +4636,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
-            <span>${t}</span>
+            <span>${esc(t)}</span>
           </li>
         `).join('');
 
         item.innerHTML = `
           <button type="button" class="module-trigger" aria-expanded="${idx === 0 ? 'true' : 'false'}">
-            <span>${mod.title}</span>
+            <span>${esc(mod.title)}</span>
             <i data-lucide="chevron-down"></i>
           </button>
           <div class="module-content">

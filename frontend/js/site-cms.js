@@ -34,14 +34,21 @@
   }
 
   function safeUrl(url, fallback) {
-    var fb = fallback || '#';
+    var fb = fallback !== undefined ? fallback : '#';
     var raw = String(url == null ? '' : url).trim();
     if (!raw) return fb;
-    if (/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(raw)) return fb;
-    if (/^(https?:\/\/|\/|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:|data:image\/)/i.test(raw)) {
+    var normalized = raw.replace(/[\u0000-\u001F\u007F]+/g, '');
+    if (/^(javascript|vbscript|file):/i.test(normalized)) return fb;
+    if (/^data:/i.test(normalized)) {
+      return /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(normalized) ? raw : fb;
+    }
+    if (/^(https?:\/\/|\/(?![\/\\])|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:)/i.test(normalized)) {
       return raw;
     }
-    return raw;
+    if (/^[^:/?#\\]+(?:[/?#]|$)/.test(raw)) {
+      return raw;
+    }
+    return fb;
   }
 
   // Default end date for the seasonal Christmas & New Year promo (14 days from default seed)

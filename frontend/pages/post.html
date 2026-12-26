@@ -1583,6 +1583,29 @@
       // -----------------------------------------------------------------------
       // Utilities
       // -----------------------------------------------------------------------
+      function escHtml(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function safePostUrl(url, fallback) {
+        var fb = fallback !== undefined ? fallback : '';
+        if (window.VlsiCMS && typeof window.VlsiCMS.safeUrl === 'function') {
+          return window.VlsiCMS.safeUrl(url, fb);
+        }
+        var raw = String(url == null ? '' : url).trim();
+        if (!raw) return fb;
+        var norm = raw.replace(/[\u0000-\u001F\u007F]+/g, '');
+        if (/^(javascript|vbscript|file):/i.test(norm)) return fb;
+        if (/^data:/i.test(norm)) {
+          return /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(norm) ? raw : fb;
+        }
+        if (/^(https?:\/\/|\/(?![\/\\])|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:)/i.test(norm)) return raw;
+        if (/^[^:/?#\\]+(?:[/?#]|$)/.test(raw)) return raw;
+        return fb;
+      }
+
       function decodeHtml(html) {
         const txt = document.createElement('textarea');
         txt.innerHTML = html || '';
@@ -1728,14 +1751,15 @@
               const excerpt = formatExcerpt((post.excerpt && post.excerpt.rendered) || (post.content && post.content.rendered) || '');
               const date = formatDate(post.date);
               const read = calculateReadTime((post.content && post.content.rendered) || '');
-              const link = `/blog/${post.slug || 'article-' + post.id}`;
+              const link = `/blog/${encodeURIComponent(post.slug || 'article-' + post.id)}`;
+              const safeFeatured = safePostUrl(featured, '');
 
               const card = document.createElement('article');
               card.className = 'blog-card';
               card.innerHTML = `
                 <div class="blog-card__thumb-wrap">
-                  ${featured ? `
-                    <img src="${featured}" alt="${title}" class="blog-card__thumb" loading="lazy">
+                  ${safeFeatured ? `
+                    <img src="${escHtml(safeFeatured)}" alt="${escHtml(title)}" class="blog-card__thumb" loading="lazy">
                   ` : `
                     <div class="blog-card__thumb-placeholder">
                       <i data-lucide="cpu" style="width: 36px; height: 36px;"></i>
@@ -1743,14 +1767,14 @@
                   `}
                 </div>
                 <div class="blog-card__content">
-                  <span class="blog-card__badge">${decodeHtml(catName)}</span>
+                  <span class="blog-card__badge">${escHtml(decodeHtml(catName))}</span>
                   <h3 class="blog-card__title">
-                    <a href="${link}">${title}</a>
+                    <a href="${escHtml(link)}">${escHtml(title)}</a>
                   </h3>
-                  <p class="blog-card__excerpt">${excerpt}</p>
+                  <p class="blog-card__excerpt">${escHtml(excerpt)}</p>
                   <div class="blog-card__meta">
-                    <span>${date} &nbsp;&bull;&nbsp; ${read}</span>
-                    <a href="${link}" class="blog-card__link">
+                    <span>${escHtml(date)} &nbsp;&bull;&nbsp; ${escHtml(read)}</span>
+                    <a href="${escHtml(link)}" class="blog-card__link">
                       <span>Read article</span>
                       <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
                     </a>
@@ -1782,23 +1806,24 @@
               const excerpt = (post.excerpt && post.excerpt.rendered) || '';
               const date = post.date ? formatDate(post.date) : '';
               const read = post.readTime || post.read_time || '6 min read';
-              const link = `/blog/${post.slug || 'article-' + post.id}`;
+              const link = `/blog/${encodeURIComponent(post.slug || 'article-' + post.id)}`;
+              const safeFeatured = safePostUrl(featured, 'images/blogs/blog-1.png');
 
               const card = document.createElement('article');
               card.className = 'blog-card';
               card.innerHTML = `
                 <div class="blog-card__thumb-wrap">
-                  <img src="${featured}" alt="${title}" class="blog-card__thumb" loading="lazy">
+                  <img src="${escHtml(safeFeatured)}" alt="${escHtml(title)}" class="blog-card__thumb" loading="lazy">
                 </div>
                 <div class="blog-card__content">
-                  <span class="blog-card__badge">${catName}</span>
+                  <span class="blog-card__badge">${escHtml(catName)}</span>
                   <h3 class="blog-card__title">
-                    <a href="${link}">${title}</a>
+                    <a href="${escHtml(link)}">${escHtml(title)}</a>
                   </h3>
-                  <p class="blog-card__excerpt">${formatExcerpt(excerpt)}</p>
+                  <p class="blog-card__excerpt">${escHtml(formatExcerpt(excerpt))}</p>
                   <div class="blog-card__meta">
-                    <span>${date} &nbsp;&bull;&nbsp; ${read}</span>
-                    <a href="${link}" class="blog-card__link">
+                    <span>${escHtml(date)} &nbsp;&bull;&nbsp; ${escHtml(read)}</span>
+                    <a href="${escHtml(link)}" class="blog-card__link">
                       <span>Read article</span>
                       <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
                     </a>
@@ -1915,7 +1940,7 @@
         } catch(e) {}
 
         if (featuredUrl) {
-          featuredImg.src = featuredUrl;
+          featuredImg.src = safePostUrl(featuredUrl, '');
           featuredImg.alt = title;
           featuredImg.style.display = 'block';
         } else {
@@ -1926,8 +1951,21 @@
         let contentHtml = (post.content && post.content.rendered) || '<p>No content provided for this article.</p>';
 
         try {
-          const tempDiv = document.createElement('div');
-          tempDiv.innerHTML = contentHtml;
+          const parsedDoc = new DOMParser().parseFromString(contentHtml, 'text/html');
+          const tempDiv = parsedDoc.body;
+          tempDiv.querySelectorAll('script, iframe, object, embed, form, base, meta, link, style').forEach(el => el.remove());
+          tempDiv.querySelectorAll('*').forEach(el => {
+            Array.from(el.attributes).forEach(attr => {
+              const name = attr.name.toLowerCase();
+              const val = attr.value || '';
+              const cleanVal = val.replace(/[\u0000-\u001F\u007F]+/g, '');
+              if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction') {
+                el.removeAttribute(attr.name);
+              } else if ((name === 'href' || name === 'src' || name === 'xlink:href') && /^\s*(javascript|vbscript|data\s*:\s*(text\/html|text\/javascript|application\/xhtml\+xml|image\/svg\+xml))/i.test(cleanVal)) {
+                el.removeAttribute(attr.name);
+              }
+            });
+          });
 
           function getBaseImgName(url) {
             if (!url) return '';

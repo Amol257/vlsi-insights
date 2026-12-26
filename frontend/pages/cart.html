@@ -1183,7 +1183,7 @@
         Your Cart
       </div>
       <h1 class="cart-hero__title">Review Your Selection</h1>
-      <p class="cart-hero__sub">Complete your enrollment securely. Powered by Razorpay payment gateway.</p>
+      <p class="cart-hero__sub">Complete your enrollment quickly with our admissions team via WhatsApp.</p>
     </div>
   </section>
 
@@ -1247,13 +1247,16 @@
             <span id="summaryTotal">&#8377;0</span>
           </div>
 
-          <button class="pay-btn" id="payBtn" type="button" disabled>
+          <button class="pay-btn" id="payBtn" type="button" disabled style="display:none;" aria-hidden="true">
             <div class="spinner"></div>
             <span class="pay-btn__label">
-              Pay Securely with Razorpay
+              Online Payment Temporarily Unavailable
             </span>
           </button>
-          <div class="checkout-divider">
+          <div style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:10px 12px;font-size:0.8125rem;line-height:1.45;margin-bottom:12px;">
+            Online card/UPI checkout is temporarily paused. Please complete your enrollment directly via WhatsApp below.
+          </div>
+          <div class="checkout-divider" style="display:none;">
             <span>OR</span>
           </div>
 
@@ -1277,7 +1280,7 @@
             <span class="trust-badge"><i data-lucide="wallet" style="width:11px;height:11px;"></i> Wallets</span>
           </div>
 
-          <div class="razorpay-note">Powered by Razorpay</div>
+          <div class="razorpay-note" style="display:none;">Powered by Razorpay</div>
         </div>
       </aside>
 
@@ -1552,11 +1555,13 @@
     const RAZORPAY_KEY = 'rzp_test_YourKeyHere';
 
     const fmt = (n) => '\u20B9' + Math.round(n).toLocaleString('en-IN');
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
     const PROMO_CODES = {
-      'VLSI10':  { type: 'pct',  value: 10,   label: '10% off' },
-      'EARLY20': { type: 'pct',  value: 20,   label: '20% off' },
-      'FLAT5K':  { type: 'flat', value: 5000, label: '\u20B95,000 off' },
+      'VLSI10':    { type: 'pct',  value: 10,   label: '10% off' },
+      'EARLY20':   { type: 'pct',  value: 20,   label: '20% off' },
+      'NEWYEAR20': { type: 'pct',  value: 20,   label: '20% off' },
+      'FLAT5K':    { type: 'flat', value: 5000, label: '\u20B95,000 off' },
     };
 
     let appliedPromo = null;
@@ -1633,26 +1638,27 @@
 
       empty.style.display = 'none';
       if (countEl) countEl.textContent = cart.length + ' item' + (cart.length !== 1 ? 's' : '');
-      payBtn.disabled = false;
+      payBtn.disabled = true;
       if (waOrderBtn) waOrderBtn.disabled = false;
 
       list.innerHTML = cart.map(item => {
         const lineTotal = (item.price || 0) * (item.qty || 1);
         const origLine = (item.originalPrice && item.originalPrice > item.price) ? item.originalPrice * (item.qty || 1) : 0;
         const priceTxt = lineTotal > 0 ? fmt(lineTotal) : (item.priceLabel || 'Contact Us');
+        const safeId = esc(item.id);
         const saleMetaHtml = origLine > 0
-          ? '<span style="font-size:0.75rem;color:#94A3B8;text-decoration:line-through;margin-right:6px;">' + fmt(origLine) + '</span><span style="font-size:0.7rem;font-weight:700;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 6px;border-radius:999px;">Sale Applied' + (item.promoCode ? ' · ' + item.promoCode : '') + '</span> '
+          ? '<span style="font-size:0.75rem;color:#94A3B8;text-decoration:line-through;margin-right:6px;">' + fmt(origLine) + '</span><span style="font-size:0.7rem;font-weight:700;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 6px;border-radius:999px;">Sale Applied' + (item.promoCode ? ' · ' + esc(item.promoCode) : '') + '</span> '
           : '';
-        return '<div class="cart-item" data-id="' + item.id + '">' +
+        return '<div class="cart-item" data-id="' + safeId + '">' +
           '<div class="cart-item__icon"><i data-lucide="cpu" style="width:22px;height:22px;"></i></div>' +
           '<div class="cart-item__body">' +
-            '<div class="cart-item__name">' + item.name + '</div>' +
-            '<div class="cart-item__price">' + saleMetaHtml + (item.priceLabel || fmt(item.price || 0)) + '</div>' +
+            '<div class="cart-item__name">' + esc(item.name) + '</div>' +
+            '<div class="cart-item__price">' + saleMetaHtml + esc(item.priceLabel || fmt(item.price || 0)) + '</div>' +
             '<div class="cart-item__qty-row">' +
-              '<button class="qty-btn" data-action="dec" data-id="' + item.id + '" aria-label="Decrease">\u2212</button>' +
-              '<span class="qty-display">' + (item.qty || 1) + '</span>' +
-              '<button class="qty-btn" data-action="inc" data-id="' + item.id + '" aria-label="Increase">+</button>' +
-              '<button class="cart-item__remove" data-action="remove" data-id="' + item.id + '" aria-label="Remove">' +
+              '<button class="qty-btn" data-action="dec" data-id="' + safeId + '" aria-label="Decrease">\u2212</button>' +
+              '<span class="qty-display">' + (parseInt(item.qty, 10) || 1) + '</span>' +
+              '<button class="qty-btn" data-action="inc" data-id="' + safeId + '" aria-label="Increase">+</button>' +
+              '<button class="cart-item__remove" data-action="remove" data-id="' + safeId + '" aria-label="Remove">' +
                 '<i data-lucide="trash-2" style="width:12px;height:12px;"></i> Remove' +
               '</button>' +
             '</div>' +

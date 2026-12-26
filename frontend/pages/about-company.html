@@ -1884,11 +1884,11 @@
             return (
               '<article class="team-card">' +
                 '<div class="team-avatar" aria-label="' + esc(m.name) + '"><span>' + esc(initials) + '</span>' +
-                  (m.avatar ? '<img src="' + esc(m.avatar) + '" alt="' + esc(m.name) + '" loading="lazy" decoding="async" onerror="this.remove();">' : '') +
+                  (m.avatar ? '<img src="' + esc(window.VlsiCMS.safeUrl ? window.VlsiCMS.safeUrl(m.avatar, '') : m.avatar) + '" alt="' + esc(m.name) + '" loading="lazy" decoding="async" onerror="this.remove();">' : '') +
                 '</div>' +
                 '<div><h3 class="team-name">' + esc(m.name) + '</h3><div class="team-role">' + esc(m.role) + '</div></div>' +
                 '<p class="team-bio">' + esc(m.bio) + '</p>' +
-                (m.linkedin ? '<a href="' + esc(m.linkedin) + '" target="_blank" rel="noopener noreferrer" class="team-linkedin">' + liSvg + 'Connect on LinkedIn</a>' : '') +
+                (m.linkedin ? '<a href="' + esc(window.VlsiCMS.safeUrl ? window.VlsiCMS.safeUrl(m.linkedin, '#') : m.linkedin) + '" target="_blank" rel="noopener noreferrer" class="team-linkedin">' + liSvg + 'Connect on LinkedIn</a>' : '') +
               '</article>'
             );
           }).join('');
@@ -1911,7 +1911,7 @@
           return (
             '<article class="company-testi-card">' +
               '<div class="company-testi-head">' +
-                (r.avatar ? '<img src="' + esc(r.avatar) + '" alt="' + esc(r.name) + '" class="company-testi-avatar" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+                (r.avatar ? '<img src="' + esc(window.VlsiCMS.safeUrl ? window.VlsiCMS.safeUrl(r.avatar, '') : r.avatar) + '" alt="' + esc(r.name) + '" class="company-testi-avatar" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
                 '<div>' +
                   '<div class="company-testi-name">' + esc(r.name) + (r.company ? ' <span class="company-testi-badge">' + esc(r.company) + '</span>' : '') + '</div>' +
                   '<div class="company-testi-role">' + esc(r.role) + '</div>' +

@@ -13,8 +13,9 @@ module.exports = {
     SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   },
   RAZORPAY: {
-    KEY_ID: process.env.RAZORPAY_KEY_ID || 'rzp_test_YourKeyHere',
-    KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || 'test_secret',
+    ENABLED: process.env.RAZORPAY_ENABLED === 'true',
+    KEY_ID: process.env.RAZORPAY_KEY_ID || '',
+    KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || '',
     WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || ''
   },
   GOOGLE_PLACES: {

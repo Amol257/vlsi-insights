@@ -215,7 +215,6 @@
         const allAdmins = ADMIN_LIST.concat(customAdmins).map(e => e.toLowerCase().trim());
 
         if (userEmail && allAdmins.includes(userEmail)) {
-          try { localStorage.setItem('vlsi_active_admin_session', userEmail); } catch(e) {}
           return 'admin.html';
         }
 

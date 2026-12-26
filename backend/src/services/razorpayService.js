@@ -12,9 +12,10 @@ Object.entries(catalog).forEach(([key, entry]) => {
 
 // Canonical promo code dictionary (server-side single source of truth)
 const PROMO_CODES = {
-  'VLSI10':  { type: 'pct',  value: 10,   label: '10% off' },
-  'EARLY20': { type: 'pct',  value: 20,   label: '20% off' },
-  'FLAT5K':  { type: 'flat', value: 5000, label: '₹5,000 off' }
+  'VLSI10':    { type: 'pct',  value: 10,   label: '10% off' },
+  'EARLY20':   { type: 'pct',  value: 20,   label: '20% off' },
+  'NEWYEAR20': { type: 'pct',  value: 20,   label: '20% off' },
+  'FLAT5K':    { type: 'flat', value: 5000, label: '₹5,000 off' }
 };
 
 /**
@@ -23,9 +24,14 @@ const PROMO_CODES = {
  */
 function calculateOrderTotals(items, promoCode) {
   const subtotal = items.reduce((sum, item) => {
-    // Look up authoritative price first; never trust client item.price if catalog item matches
-    const canonicalPrice = PROGRAM_PRICES[item.id] || PROGRAM_PRICES[item.slug] || Number(item.price) || 0;
-    const qty = Math.max(1, Number(item.qty) || 1);
+    // Strictly require canonical server-side price; never fall back to client-supplied price
+    const canonicalPrice = PROGRAM_PRICES[item.id] ?? PROGRAM_PRICES[item.slug];
+    if (canonicalPrice === undefined) {
+      const err = new Error(`Unknown program item in cart: ${item.id || item.slug || 'missing id'}`);
+      err.statusCode = 400;
+      throw err;
+    }
+    const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
     return sum + (canonicalPrice * qty);
   }, 0);
 
@@ -105,8 +111,11 @@ function verifyPaymentSignature({ orderId, paymentId, signature }) {
     return false;
   }
 
-  // If running in simulation mode
-  if (orderId.startsWith('order_sim_') || env.RAZORPAY.KEY_SECRET === 'test_secret') {
+  // Reject simulation bypass in production or when key secret is missing
+  if (!env.RAZORPAY.KEY_SECRET) {
+    return false;
+  }
+  if (env.NODE_ENV !== 'production' && !razorpay && orderId.startsWith('order_sim_')) {
     return true;
   }
 
@@ -129,8 +138,7 @@ function verifyPaymentSignature({ orderId, paymentId, signature }) {
  * Verifies Razorpay webhook signature using raw body buffer and constant-time comparison
  */
 function verifyWebhookSignature(payload, signature) {
-  if (!env.RAZORPAY.WEBHOOK_SECRET) return true;
-  if (!payload || !signature) return false;
+  if (!env.RAZORPAY.WEBHOOK_SECRET || !payload || !signature) return false;
 
   const payloadBuffer = Buffer.isBuffer(payload)
     ? payload

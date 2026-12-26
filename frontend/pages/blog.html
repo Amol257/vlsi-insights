@@ -1271,6 +1271,29 @@
       // -----------------------------------------------------------------------
       // Utilities
       // -----------------------------------------------------------------------
+      function escHtml(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function safeBlogUrl(url, fallback) {
+        var fb = fallback !== undefined ? fallback : '';
+        if (window.VlsiCMS && typeof window.VlsiCMS.safeUrl === 'function') {
+          return window.VlsiCMS.safeUrl(url, fb);
+        }
+        var raw = String(url == null ? '' : url).trim();
+        if (!raw) return fb;
+        var norm = raw.replace(/[\u0000-\u001F\u007F]+/g, '');
+        if (/^(javascript|vbscript|file):/i.test(norm)) return fb;
+        if (/^data:/i.test(norm)) {
+          return /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(norm) ? raw : fb;
+        }
+        if (/^(https?:\/\/|\/(?![\/\\])|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:)/i.test(norm)) return raw;
+        if (/^[^:/?#\\]+(?:[/?#]|$)/.test(raw)) return raw;
+        return fb;
+      }
+
       function decodeHtml(html) {
         const txt = document.createElement('textarea');
         txt.innerHTML = html || '';
@@ -1375,13 +1398,14 @@
         const wordSource = (post.content && post.content.rendered) || (post.excerpt && post.excerpt.rendered) || '';
         const readTime = calculateReadTime(wordSource);
 
-        const postSlug = post.slug || 'article-' + post.id;
+        const postSlug = encodeURIComponent(post.slug || 'article-' + post.id);
         const postLink = `/blog/${postSlug}`;
+        const safeThumb = safeBlogUrl(featuredImg, '');
 
         article.innerHTML = `
           <div class="blog-card__thumb-wrap">
-            ${featuredImg ? `
-              <img src="${featuredImg}" alt="${title}" class="blog-card__thumb" loading="lazy">
+            ${safeThumb ? `
+              <img src="${escHtml(safeThumb)}" alt="${escHtml(title)}" class="blog-card__thumb" loading="lazy">
             ` : `
               <div class="blog-card__thumb-placeholder">
                 <i data-lucide="cpu" style="width: 36px; height: 36px;"></i>
@@ -1389,14 +1413,14 @@
             `}
           </div>
           <div class="blog-card__content">
-            <span class="blog-card__badge">${decodeHtml(categoryName)}</span>
+            <span class="blog-card__badge">${escHtml(decodeHtml(categoryName))}</span>
             <h3 class="blog-card__title">
-              <a href="${postLink}">${title}</a>
+              <a href="${escHtml(postLink)}">${escHtml(title)}</a>
             </h3>
-            <p class="blog-card__excerpt">${excerptText}</p>
+            <p class="blog-card__excerpt">${escHtml(excerptText)}</p>
             <div class="blog-card__meta">
-              <span>${dateStr} &nbsp;&bull;&nbsp; ${readTime}</span>
-              <a href="${postLink}" class="blog-card__link">
+              <span>${escHtml(dateStr)} &nbsp;&bull;&nbsp; ${escHtml(readTime)}</span>
+              <a href="${escHtml(postLink)}" class="blog-card__link">
                 <span>Read article</span>
                 <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
               </a>

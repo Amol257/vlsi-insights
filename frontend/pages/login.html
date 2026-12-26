@@ -1367,7 +1367,7 @@
           
           const ADMIN_LIST = ['vlsiinsights9@gmail.com', 'amol.singhal25@gmail.com'];
           if (ADMIN_LIST.includes(email.toLowerCase().trim())) {
-            try { localStorage.setItem('vlsi_active_admin_session', email.toLowerCase().trim()); } catch(e) {}
+            // Verified Supabase Auth session is checked directly on admin.html
           }
 showSuccess('Signed in successfully! Redirecting...');
           setLoading(siSubmitBtn, false, 'Sign In');

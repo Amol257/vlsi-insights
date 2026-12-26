@@ -12,7 +12,7 @@ Options -Indexes
     RewriteCond %{REQUEST_URI} (\/\.(git|svn|hg|idea)) [NC]
     RewriteRule ^ - [R=404,L]
 
-    RewriteRule ^(backend|docs|scripts|node_modules)(\/|$) - [R=404,L,NC]
+    RewriteRule ^(backend|docs|scripts|node_modules|lms|graphify-out)(\/|$) - [R=404,L,NC]
 
     # If deployed directly as web root (not inside /site/), serve frontend/
     RewriteCond %{REQUEST_URI} !^/(frontend|learn)(/|$) [NC]

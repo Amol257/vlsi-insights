@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const env = require('./config/env');
 const errorHandler = require('./middleware/errorHandler');
+const { createRateLimiter } = require('./middleware/rateLimiter');
 
 // Route Imports
 const paymentRoutes = require('./routes/paymentRoutes');
@@ -45,11 +46,12 @@ if (env.NODE_ENV !== 'test') {
 
 // Preserve raw request buffer for cryptographically secure webhook signature verification
 app.use(express.json({
+  limit: '64kb',
   verify: (req, res, buf) => {
     req.rawBody = buf;
   }
 }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '64kb' }));
 
 // Health Check
 app.get('/api/health', (req, res) => {
@@ -61,11 +63,16 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+const contactLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 15, message: 'Too many contact requests. Please wait a few minutes.' });
+const enrollmentLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 15, message: 'Too many enrollment requests. Please wait a few minutes.' });
+const paymentLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 25, message: 'Too many payment requests. Please wait a few minutes.' });
+const reviewsLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30, message: 'Too many review requests. Please try again shortly.' });
+
 // Mount Routes
-app.use('/api/payments', paymentRoutes);
-app.use('/api/contact', contactRoutes);
-app.use('/api/enrollment', enrollmentRoutes);
-app.use('/api/reviews', reviewsRoutes);
+app.use('/api/payments', paymentLimiter, paymentRoutes);
+app.use('/api/contact', contactLimiter, contactRoutes);
+app.use('/api/enrollment', enrollmentLimiter, enrollmentRoutes);
+app.use('/api/reviews', reviewsLimiter, reviewsRoutes);
 
 // Catch 404 for undefined routes
 app.use((req, res) => {

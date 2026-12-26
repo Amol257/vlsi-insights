@@ -775,13 +775,13 @@
 
       <div id="adminGateAlert" style="display: none; padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 0.875rem; text-align: left;"></div>
 
-      <!-- Quick Fast-Login for Authorized Admin Accounts -->
+      <!-- Quick-Fill Authorized Admin Email (Password or Google OAuth still required) -->
       <div style="text-align: left; margin-bottom: 20px;">
         <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-text-mid); display: block; margin-bottom: 8px;">
-          Select Authorized Admin Account
+          Quick-Fill Admin Email
         </span>
         <div style="display: flex; flex-direction: column; gap: 8px;">
-          <button type="button" class="admin-account-choice" onclick="selectAdminAccount('amol.singhal25@gmail.com');" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; cursor: pointer; text-align: left; transition: all 0.2s ease;">
+          <button type="button" class="admin-account-choice" onclick="prefillAdminAccount('amol.singhal25@gmail.com');" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; cursor: pointer; text-align: left; transition: all 0.2s ease;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <div style="width: 34px; height: 34px; border-radius: 50%; background: #CCFBF1; color: #0F766E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">AS</div>
               <div>
@@ -792,7 +792,7 @@
             <i data-lucide="arrow-right" style="width: 16px; height: 16px; color: #0D9488;"></i>
           </button>
 
-          <button type="button" class="admin-account-choice" onclick="selectAdminAccount('vlsiinsights9@gmail.com');" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; cursor: pointer; text-align: left; transition: all 0.2s ease;">
+          <button type="button" class="admin-account-choice" onclick="prefillAdminAccount('vlsiinsights9@gmail.com');" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; cursor: pointer; text-align: left; transition: all 0.2s ease;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <div style="width: 34px; height: 34px; border-radius: 50%; background: #CCFBF1; color: #0F766E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">VI</div>
               <div>
@@ -818,8 +818,8 @@
           <input type="email" id="gateAdminEmail" class="form-input" value="amol.singhal25@gmail.com" required placeholder="admin@vlsiinsights.com">
         </div>
         <div>
-          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #0F172A; margin-bottom: 6px;">Password (Optional for authorized admin)</label>
-          <input type="password" id="gateAdminPassword" class="form-input" placeholder="Enter password or leave blank for authorized fast access">
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #0F172A; margin-bottom: 6px;">Admin Password *</label>
+          <input type="password" id="gateAdminPassword" class="form-input" required placeholder="Enter your Supabase admin password">
         </div>
         <button type="submit" id="btnGateSignIn" class="btn-submit-action" style="margin-top: 4px;">
           <i data-lucide="log-in" style="width: 16px; height: 16px;"></i>
@@ -2175,18 +2175,41 @@
         box.textContent = message;
       }
 
-      window.selectAdminAccount = function(email) {
-        var authorizedList = getAdminEmails().map(function(e) { return e.toLowerCase().trim(); });
-        var norm = (email || '').toLowerCase().trim();
-        if (authorizedList.includes(norm)) {
-          try { localStorage.setItem('vlsi_active_admin_session', norm); } catch(e) {}
-          activeAdminEmail = norm;
-          checkAdminAuth();
-          showToast('Welcome, ' + norm);
-        } else {
-          showGateAlert('The account ' + norm + ' is not authorized.', 'error');
+      function esc(str) {
+        if (window.VlsiCMS && typeof window.VlsiCMS.escapeHtml === 'function') {
+          return window.VlsiCMS.escapeHtml(str);
         }
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function safeUrl(url, fallback) {
+        var fb = fallback !== undefined ? fallback : '';
+        if (window.VlsiCMS && typeof window.VlsiCMS.safeUrl === 'function') {
+          return window.VlsiCMS.safeUrl(url, fb);
+        }
+        var raw = String(url == null ? '' : url).trim();
+        if (!raw) return fb;
+        var norm = raw.replace(/[\u0000-\u001F\u007F]+/g, '');
+        if (/^(javascript|vbscript|file):/i.test(norm)) return fb;
+        if (/^data:/i.test(norm)) {
+          return /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(norm) ? raw : fb;
+        }
+        if (/^(https?:\/\/|\/(?![\/\\])|\.\/|\.\.\/|#|images\/|pages\/|mailto:|tel:)/i.test(norm)) return raw;
+        if (/^[^:/?#\\]+(?:[/?#]|$)/.test(raw)) return raw;
+        return fb;
+      }
+
+      window.prefillAdminAccount = function(email) {
+        var norm = (email || '').toLowerCase().trim();
+        var emailInput = document.getElementById('gateAdminEmail');
+        var passInput = document.getElementById('gateAdminPassword');
+        if (emailInput) emailInput.value = norm;
+        if (passInput) passInput.focus();
       };
+      // Non-bypassing alias for backwards compatibility
+      window.selectAdminAccount = window.prefillAdminAccount;
 
       window.handleDirectAdminSubmit = async function(e) {
         if (e && e.preventDefault) e.preventDefault();
@@ -2198,106 +2221,63 @@
         var authorizedList = getAdminEmails().map(function(item) { return item.toLowerCase().trim(); });
 
         if (!authorizedList.includes(email)) {
-          showGateAlert('The email "' + email + '" is not authorized for administrator access. Please use an authorized email.', 'error');
+          showGateAlert('The email "' + email + '" is not authorized for administrator access.', 'error');
+          return;
+        }
+
+        if (!password) {
+          showGateAlert('Please enter both your authorized admin email and password.', 'error');
           return;
         }
 
         var client = (typeof window.getSupabaseClient === 'function' && window.getSupabaseClient()) ||
-                     (window.sb && window.sb.auth ? window.sb : null);
+                     (window.sb && window.sb.auth ? window.sb : null) ||
+                     (typeof initSupabaseClient === 'function' ? initSupabaseClient() : null);
 
-        // If password provided and Supabase client active, authenticate with Supabase
-        if (password && client && client.auth) {
-          try {
-            var res = await client.auth.signInWithPassword({ email: email, password: password });
-            if (res.error) {
-              console.warn('Supabase password notice:', res.error.message);
-            }
-          } catch(err) {
-            console.warn('Supabase auth catch:', err);
-          }
+        if (!client || !client.auth) {
+          showGateAlert('Authentication service is unavailable. Please refresh or use Google Sign-In.', 'error');
+          return;
         }
 
-        // Save persistent admin session and unlock workspace
-        try { localStorage.setItem('vlsi_active_admin_session', email); } catch(e) {}
-        activeAdminEmail = email;
-        checkAdminAuth();
-        showToast('Signed in as ' + email);
+        try {
+          var res = await client.auth.signInWithPassword({ email: email, password: password });
+          if (res.error || !res.data || !res.data.session) {
+            showGateAlert('Authentication failed: ' + ((res.error && res.error.message) || 'Invalid credentials.'), 'error');
+            return;
+          }
+          await checkAdminAuth();
+          showToast('Signed in as ' + email);
+        } catch(err) {
+          showGateAlert('Authentication failed: ' + (err.message || 'Unable to verify credentials.'), 'error');
+        }
       };
 
       async function checkAdminAuth() {
         var email = '';
+        // Purge any legacy client-side fast-login artifact
+        try { localStorage.removeItem('vlsi_active_admin_session'); } catch(e) {}
 
-        // Priority 1: Persistent admin session in localStorage
-        try {
-          var savedSession = localStorage.getItem('vlsi_active_admin_session');
-          if (savedSession) email = savedSession;
-        } catch(e) {}
+        var client = (typeof window.getSupabaseClient === 'function' && window.getSupabaseClient()) ||
+                     (window.sb && window.sb.auth ? window.sb : null) ||
+                     (typeof initSupabaseClient === 'function' ? initSupabaseClient() : null);
 
-        // Priority 2: URL query parameter (?admin=email or ?admin=true)
-        var urlParams = new URLSearchParams(window.location.search);
-        var paramAdmin = urlParams.get('admin');
-        if (paramAdmin) {
-          if (paramAdmin.includes('@')) {
-            email = paramAdmin;
-          } else if (paramAdmin === 'true') {
-            email = 'amol.singhal25@gmail.com';
-          }
-        }
+        if (client && client.auth) {
+          try {
+            var sessionRes = await client.auth.getSession();
+            var sess = sessionRes && sessionRes.data && sessionRes.data.session;
+            if (sess && sess.user && sess.user.email) {
+              email = sess.user.email;
+            }
+          } catch(e) {}
 
-        // Priority 3: Active Supabase client session
-        if (!email) {
-          var client = (typeof window.getSupabaseClient === 'function' && window.getSupabaseClient()) ||
-                       (window.sb && window.sb.auth ? window.sb : null) ||
-                       (typeof initSupabaseClient === 'function' ? initSupabaseClient() : null);
-
-          if (client && client.auth) {
+          if (!email) {
             try {
-              var sessionRes = await client.auth.getSession();
-              var sess = sessionRes && sessionRes.data && sessionRes.data.session;
-              if (sess && sess.user && sess.user.email) {
-                email = sess.user.email;
+              var userRes = await client.auth.getUser();
+              var u = userRes && userRes.data && userRes.data.user;
+              if (u && u.email) {
+                email = u.email;
               }
             } catch(e) {}
-
-            if (!email) {
-              try {
-                var userRes = await client.auth.getUser();
-                var u = userRes && userRes.data && userRes.data.user;
-                if (u && u.email) {
-                  email = u.email;
-                }
-              } catch(e) {}
-            }
-          }
-        }
-
-        // Priority 4: Scan localStorage keys for cached auth token or user data
-        if (!email) {
-          for (var i = 0; i < localStorage.length; i++) {
-            var key = localStorage.key(i);
-            if (key && (key.includes('auth-token') || key.startsWith('sb-'))) {
-              try {
-                var parsed = JSON.parse(localStorage.getItem(key));
-                if (parsed) {
-                  if (parsed.user && parsed.user.email) {
-                    email = parsed.user.email;
-                    break;
-                  }
-                  if (parsed.currentSession && parsed.currentSession.user && parsed.currentSession.user.email) {
-                    email = parsed.currentSession.user.email;
-                    break;
-                  }
-                  if (parsed.session && parsed.session.user && parsed.session.user.email) {
-                    email = parsed.session.user.email;
-                    break;
-                  }
-                  if (parsed.email) {
-                    email = parsed.email;
-                    break;
-                  }
-                }
-              } catch(e) {}
-            }
           }
         }
 
@@ -2306,7 +2286,6 @@
 
         if (normalizedEmail && authorizedList.includes(normalizedEmail)) {
           activeAdminEmail = normalizedEmail;
-          try { localStorage.setItem('vlsi_active_admin_session', normalizedEmail); } catch(e) {}
           var gate = document.getElementById('adminAuthGate');
           var main = document.getElementById('adminMainContent');
           var emailSpan = document.getElementById('adminCurrentEmail');
@@ -2315,6 +2294,7 @@
           if (emailSpan) emailSpan.textContent = normalizedEmail;
           try { loadDashboardData(); } catch(err) { console.warn('Dashboard render:', err); }
         } else {
+          activeAdminEmail = '';
           var gate = document.getElementById('adminAuthGate');
           var main = document.getElementById('adminMainContent');
           if (gate) gate.style.display = 'flex';
@@ -2406,12 +2386,12 @@
           var isWebinar = item.type === 'webinar';
 
           html += '<tr>';
-          html += '  <td><img src="' + item.src + '" class="table-thumb" alt="' + item.name + '"></td>';
-          html += '  <td><strong>' + item.name + '</strong></td>';
-          html += '  <td>' + item.role + '</td>';
+          html += '  <td><img src="' + esc(safeUrl(item.src, '')) + '" class="table-thumb" alt="' + esc(item.name) + '"></td>';
+          html += '  <td><strong>' + esc(item.name) + '</strong></td>';
+          html += '  <td>' + esc(item.role) + '</td>';
           html += '  <td><span class="admin-badge-pill" style="background:' + (isWebinar ? '#FEF3C7;color:#92400E;' : '#CCFBF1;color:#0F766E;') + '">' + (isWebinar ? 'Webinar' : 'Student') + '</span></td>';
           html += '  <td><span style="font-size:0.75rem; color:var(--admin-text-muted);">' + (isCustom ? 'Custom Upload' : 'Default Record') + '</span></td>';
-          html += '  <td style="text-align: right;"><button type="button" class="btn-delete-row" data-delete-achiever="' + item.id + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i> Delete</button></td>';
+          html += '  <td style="text-align: right;"><button type="button" class="btn-delete-row" data-delete-achiever="' + esc(item.id) + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i> Delete</button></td>';
           html += '</tr>';
         });
 
@@ -2437,12 +2417,12 @@
           var viewHref = blog.slug ? ('post.html?slug=' + encodeURIComponent(blog.slug)) : ('post.html?id=' + encodeURIComponent(blog.id));
           var dateStr = new Date(blog.date || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
           html += '<tr>';
-          html += '  <td><img src="' + esc(blogCover) + '" class="table-thumb" alt="' + esc(blogTitle) + '"></td>';
+          html += '  <td><img src="' + esc(safeUrl(blogCover, 'images/blogs/blog-1.png')) + '" class="table-thumb" alt="' + esc(blogTitle) + '"></td>';
           html += '  <td><strong>' + esc(blogTitle) + '</strong></td>';
           html += '  <td><span class="admin-badge-pill">' + esc(blogCat) + '</span></td>';
           html += '  <td style="color: var(--admin-text-mid);">' + esc(dateStr) + '</td>';
           html += '  <td style="text-align: right; white-space: nowrap;">';
-          html += '    <a href="' + viewHref + '" target="_blank" class="btn-view-site" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 6px;">View</a>';
+          html += '    <a href="' + esc(viewHref) + '" target="_blank" class="btn-view-site" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 6px;">View</a>';
           html += '    <button type="button" class="btn-view-site" data-edit-blog="' + esc(blog.id) + '" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 6px;">Edit</button>';
           html += '    <button type="button" class="btn-delete-row" data-delete-blog="' + esc(blog.id) + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>';
           html += '  </td>';
@@ -2461,11 +2441,11 @@
         emails.forEach(function(email) {
           var isMaster = MASTER_ADMINS.includes(email);
           html += '<tr>';
-          html += '  <td><strong>' + email + '</strong></td>';
+          html += '  <td><strong>' + esc(email) + '</strong></td>';
           html += '  <td><span class="admin-badge-pill" style="background:' + (isMaster ? '#DBEAFE;color:#1E40AF;' : '#F1F5F9;color:#475569;') + '">' + (isMaster ? 'Master Admin' : 'Admin') + '</span></td>';
           html += '  <td style="text-align: right;">';
           if (!isMaster) {
-            html += '    <button type="button" class="btn-delete-row" data-remove-admin="' + email + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i> Remove</button>';
+            html += '    <button type="button" class="btn-delete-row" data-remove-admin="' + esc(email) + '"><i data-lucide="trash-2" style="width:13px;height:13px;"></i> Remove</button>';
           } else {
             html += '    <span style="font-size:0.75rem; color:var(--admin-text-muted);">Protected</span>';
           }

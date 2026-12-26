@@ -227,8 +227,18 @@ window.handleFormSubmit = async function (e) {
 // TOAST NOTIFICATION UTILITY
 // ==========================================================================
 window.showToast = function(title, message, type, duration) {
-  type = type || 'success';
+  var allowedTypes = ['success', 'error', 'info'];
+  type = allowedTypes.indexOf(type) !== -1 ? type : 'success';
   duration = duration || 4000;
+
+  var escToast = function(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
 
   var container = document.getElementById('vlsiToastContainer');
   if (!container) {
@@ -250,8 +260,8 @@ window.showToast = function(title, message, type, duration) {
   toast.innerHTML = [
     '<div class="vlsi-toast__icon">' + iconSvg + '</div>',
     '<div class="vlsi-toast__body">',
-    '  <div class="vlsi-toast__title">' + title + '</div>',
-    message ? '  <div class="vlsi-toast__message">' + message + '</div>' : '',
+    '  <div class="vlsi-toast__title">' + escToast(title) + '</div>',
+    message ? '  <div class="vlsi-toast__message">' + escToast(message) + '</div>' : '',
     '</div>',
     '<button type="button" class="vlsi-toast__close" aria-label="Close notification">&times;</button>',
     '<div class="vlsi-toast__progress"></div>'
