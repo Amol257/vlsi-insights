@@ -16,5 +16,11 @@ module.exports = {
     KEY_ID: process.env.RAZORPAY_KEY_ID || 'rzp_test_YourKeyHere',
     KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || 'test_secret',
     WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || ''
+  },
+  GOOGLE_PLACES: {
+    API_KEY: process.env.GOOGLE_PLACES_API_KEY || '',
+    PLACE_ID: process.env.GOOGLE_PLACE_ID || '',
+    CACHE_TTL_MS: parseInt(process.env.GOOGLE_REVIEWS_CACHE_TTL_MS || String(12 * 60 * 60 * 1000), 10),
+    SYNC_SECRET: process.env.REVIEWS_SYNC_SECRET || ''
   }
 };

@@ -557,8 +557,13 @@
     if (existingSnow) existingSnow.remove();
     var existingPill = document.getElementById('vlsiHeroSeasonPill');
     if (existingPill) existingPill.remove();
+    var existingCorner = document.getElementById('vlsiSiteCornerSprig');
+    if (existingCorner) existingCorner.remove();
+    var existingFooterNote = document.getElementById('vlsiFooterSeasonNote');
+    if (existingFooterNote) existingFooterNote.remove();
 
-    if (!isCampaignActive(promo)) {
+    var vibesOn = promo && promo.siteVibesEnabled !== false && isCampaignActive(promo);
+    if (!vibesOn) {
       document.body.removeAttribute('data-vlsi-seasonal');
       return;
     }
@@ -566,22 +571,42 @@
     var themeKey = THEMES[promo.theme] ? promo.theme : 'christmas_newyear';
     document.body.setAttribute('data-vlsi-seasonal', themeKey);
 
-    // Subtle fixed ambient snowfall for Christmas & New Year theme
-    if (themeKey === 'christmas_newyear' && promo.showSnowEffect !== false) {
-      var snow = document.createElement('div');
-      snow.id = 'vlsiSeasonalSnow';
-      snow.className = 'vlsi-seasonal-snow';
-      snow.setAttribute('aria-hidden', 'true');
-      var html = '';
-      for (var i = 0; i < 18; i++) {
-        var left = (i * 5.7 + (i % 3) * 1.4) % 98;
-        var size = 3 + (i % 3) * 2;
-        var dur = (11 + (i % 5) * 2.6).toFixed(1);
-        var delay = ((i * 1.3) % 10).toFixed(1);
-        html += '<span class="vlsi-seasonal-flake" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;"></span>';
+    // Visible yet restrained Christmas & New Year elements across the whole website
+    if (themeKey === 'christmas_newyear') {
+      if (promo.showSnowEffect !== false) {
+        var snow = document.createElement('div');
+        snow.id = 'vlsiSeasonalSnow';
+        snow.className = 'vlsi-seasonal-snow';
+        snow.setAttribute('aria-hidden', 'true');
+        var html = '';
+        var toneClasses = ['', ' vlsi-seasonal-flake--gold', '', ' vlsi-seasonal-flake--crimson'];
+        for (var i = 0; i < 20; i++) {
+          var left = (i * 5.1 + (i % 3) * 1.3) % 97;
+          var size = 11 + (i % 4) * 3;
+          var dur = (10 + (i % 5) * 2.4).toFixed(1);
+          var delay = ((i * 1.1) % 9).toFixed(1);
+          var tone = toneClasses[i % toneClasses.length];
+          html += '<span class="vlsi-seasonal-flake' + tone + '" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:-' + delay + 's;">' + SNOWFLAKE_SVG + '</span>';
+        }
+        snow.innerHTML = html;
+        document.body.appendChild(snow);
       }
-      snow.innerHTML = html;
-      document.body.appendChild(snow);
+
+      var corner = document.createElement('div');
+      corner.id = 'vlsiSiteCornerSprig';
+      corner.className = 'vlsi-site-corner-sprig';
+      corner.setAttribute('aria-hidden', 'true');
+      corner.innerHTML = SPRIG_SVG;
+      document.body.appendChild(corner);
+
+      var footerBottom = document.querySelector('footer .footer-bottom, footer');
+      if (footerBottom) {
+        var fNote = document.createElement('div');
+        fNote.id = 'vlsiFooterSeasonNote';
+        fNote.className = 'vlsi-footer-season-note';
+        fNote.innerHTML = EMBLEM_CHRISTMAS_SVG + '<span>Season&rsquo;s Greetings &middot; Happy New Year 2027</span>';
+        footerBottom.appendChild(fNote);
+      }
     }
 
     // Quiet seasonal offer pill right above hero headline on Home page
@@ -601,6 +626,24 @@
           '<span aria-hidden="true" style="opacity:0.65;">&rarr;</span>';
         heroContent.insertBefore(pill, headline);
       }
+    }
+  }
+
+  function initSiteVibes() {
+    function apply(promo) {
+      clearPromoTimers();
+      renderSeasonalAmbience(promo, false);
+      renderAnnouncementBar(promo, false);
+    }
+
+    if (global.VlsiCMS) {
+      apply(global.VlsiCMS.getCached('promo_sale'));
+      global.VlsiCMS.load('promo_sale').then(apply);
+      global.addEventListener('storage', function (e) {
+        if (e.key === global.VlsiCMS.STORAGE_PREFIX + 'promo_sale') {
+          apply(global.VlsiCMS.getCached('promo_sale'));
+        }
+      });
     }
   }
 
@@ -663,6 +706,7 @@
     renderPopupModal: renderPopupModal,
     renderProgramsSaleBanner: renderProgramsSaleBanner,
     initHome: initHome,
-    initProgramsPage: initProgramsPage
+    initProgramsPage: initProgramsPage,
+    initSiteVibes: initSiteVibes
   };
 })(window);

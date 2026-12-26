@@ -1060,6 +1060,7 @@
   <meta name="twitter:description" content="Meet Pranjal Sharma, CEO and Founder of VLSI Insights. He has trained 500+ engineers to land jobs at top technology companies worldwide.">
   <meta name="twitter:image" content="https://vlsiinsights.com/images/logo.png">
   <link rel="stylesheet" href="../css/landing-redesign.css">
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
 
@@ -2001,6 +2002,14 @@
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>
 

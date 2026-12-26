@@ -816,6 +816,7 @@
   <meta name="twitter:title" content="Technical Blogs & VLSI Engineering Articles | VLSI Insights">
   <meta name="twitter:description" content="In-depth semiconductor guides, RTL design vs DV career comparisons, interview question sets, and ASIC flow tutorials.">
   <meta name="twitter:image" content="https://vlsiinsights.com/images/blogs/blog-1.png">
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
 
@@ -1732,6 +1733,14 @@
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>
 

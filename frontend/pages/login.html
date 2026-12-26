@@ -553,6 +553,7 @@
   <meta name="twitter:title" content="Sign In & Register | VLSI Insights">
   <meta name="twitter:description" content="Sign in to access your course materials, EDA software downloads, lab walkthroughs, and student portal.">
   <meta name="twitter:image" content="https://vlsiinsights.com/images/logo.png">
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
 
@@ -1583,5 +1584,14 @@ showSuccess('Signed in successfully! Redirecting...');
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/site-cms.js" defer></script>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>

@@ -88,6 +88,7 @@
       margin: 20px 0;
     }
   </style>
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
   <!-- Include Header Partial -->
@@ -542,5 +543,14 @@
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/site-cms.js" defer></script>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>

@@ -1100,6 +1100,7 @@
   <meta name="twitter:title" content="Technical Blog Article | VLSI Insights">
   <meta name="twitter:description" content="Read deep-dive semiconductor engineering analysis, RTL tutorials, and verification benchmarks on VLSI Insights.">
   <meta name="twitter:image" content="https://vlsiinsights.com/images/blogs/blog-6.png">
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
 
@@ -2082,6 +2083,14 @@
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>
 

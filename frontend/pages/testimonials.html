@@ -1212,6 +1212,7 @@
   <meta name="twitter:title" content="Student Testimonials & Cohort Success Stories | VLSI Insights">
   <meta name="twitter:description" content="Discover how students and practicing engineers accelerated their semiconductor careers and secured silicon roles at top firms.">
   <meta name="twitter:image" content="https://vlsiinsights.com/images/logo.png">
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
 
@@ -1506,6 +1507,37 @@
       </div>
       <div class="testimonials-collage" id="writtenTestimonialsGrid">
         <!-- Rendered dynamically via site-cms.js -->
+      </div>
+
+      <!-- Live Cached Google Reviews (synced from Google Places API (New) into Supabase site_content) -->
+      <div id="googleReviewsBlock" style="display:none; margin-top: 24px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+          <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#FFFFFF;border:1px solid var(--edge);font-size:0.875rem;font-weight:600;color:var(--text-hi);">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span id="googleRatingSummary">Google Reviews</span>
+          </span>
+        </div>
+        <div class="testimonials-collage" id="googleReviewsGrid" style="margin-bottom: 40px;"></div>
+      </div>
+
+      <div style="text-align: center; margin-top: -12px;">
+        <a id="googleReviewsCtaLink" href="https://www.google.com/search?q=vlsi+insights+reviews#lrd=0x84de0b105d8aa553:0x5e516d39320f619a,1"
+           target="_blank" rel="noopener noreferrer"
+           style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:#FFFFFF;border:1px solid var(--edge);color:var(--text-hi);font-size:0.875rem;font-weight:600;transition:border-color 150ms ease,color 150ms ease;">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Read all reviews on Google</span>
+          <span aria-hidden="true" style="color:var(--trace);">&rarr;</span>
+        </a>
       </div>
     </div>
   </section>
@@ -1975,9 +2007,115 @@
           renderTestimonialsCms(window.VlsiCMS.getCached('testimonials'));
         }
       });
+
+      function renderGoogleReviews(payload) {
+        var block = document.getElementById('googleReviewsBlock');
+        var grid = document.getElementById('googleReviewsGrid');
+        var summary = document.getElementById('googleRatingSummary');
+        var ctaLink = document.getElementById('googleReviewsCtaLink');
+        if (!block || !grid || !payload || !Array.isArray(payload.reviews) || payload.reviews.length === 0) {
+          if (block) block.style.display = 'none';
+          return;
+        }
+        block.style.display = 'block';
+        var allReviews = payload.reviews;
+        var expanded = grid.getAttribute('data-expanded') === 'true';
+        var visible = expanded ? allReviews : allReviews.slice(0, 6);
+
+        if (summary) {
+          var ratingTxt = payload.rating ? Number(payload.rating).toFixed(2).replace(/\.00$/, '') + ' ★' : 'Verified';
+          var countTxt = payload.userRatingCount ? ' · ' + Number(payload.userRatingCount).toLocaleString('en-IN') + ' Google reviews' : ' on Google';
+          summary.textContent = ratingTxt + countTxt;
+        }
+        if (ctaLink && payload.googleMapsUri && window.VlsiCMS.safeUrl) {
+          ctaLink.href = window.VlsiCMS.safeUrl(payload.googleMapsUri, ctaLink.href);
+        }
+        grid.innerHTML = visible.map(function(r, idx) {
+          var initials = (r.name || 'G').split(/\s+/).map(function(w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+          var tone = AVATAR_TONES[idx % AVATAR_TONES.length];
+          var starsCount = Math.max(1, Math.min(5, parseInt(r.rating, 10) || 5));
+          var starsHtml = '';
+          for (var s = 0; s < starsCount; s++) {
+            starsHtml += '<i data-lucide="star" style="width:15px;height:15px;fill:#F59E0B;color:#F59E0B;"></i>';
+          }
+          var avatarHtml = r.avatar
+            ? '<img src="' + esc(window.VlsiCMS.safeUrl(r.avatar, '')) + '" alt="' + esc(r.name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();">'
+            : '<span>' + esc(initials) + '</span>';
+          return (
+            '<article class="review-card">' +
+              '<div>' +
+                '<div class="review-card__header">' +
+                  '<div class="student-avatar student-avatar--' + tone + '">' + avatarHtml + '</div>' +
+                  '<div class="student-info">' +
+                    '<div class="student-name" style="font-weight:700;color:var(--text-hi);">' + esc(r.name) + '</div>' +
+                    '<div style="font-size:0.8125rem;color:var(--text-dim);">' + esc(r.relativeTime || 'Verified Google Review') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:flex;gap:3px;margin-bottom:12px;">' + starsHtml + '</div>' +
+                '<p class="review-text" style="color:var(--text);font-size:0.95rem;line-height:1.65;">&ldquo;' + esc(r.text) + '&rdquo;</p>' +
+              '</div>' +
+              '<div class="review-footer">' +
+                '<span class="verified-pill">Google Review</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        var toggleWrap = document.getElementById('googleReviewsToggleWrap');
+        if (!toggleWrap) {
+          toggleWrap = document.createElement('div');
+          toggleWrap.id = 'googleReviewsToggleWrap';
+          toggleWrap.style.cssText = 'text-align:center;margin:-18px 0 28px;';
+          grid.parentNode.insertBefore(toggleWrap, grid.nextSibling);
+        }
+        if (allReviews.length > 6) {
+          toggleWrap.innerHTML =
+            '<button type="button" id="btnToggleGoogleReviews" style="padding:9px 20px;border-radius:999px;background:#FFFFFF;border:1px solid var(--edge);color:var(--text-hi);font-size:0.875rem;font-weight:600;cursor:pointer;">' +
+              (expanded ? 'Show fewer Google reviews' : 'Show all ' + allReviews.length + ' Google reviews') +
+            '</button>';
+          document.getElementById('btnToggleGoogleReviews').addEventListener('click', function() {
+            grid.setAttribute('data-expanded', expanded ? 'false' : 'true');
+            renderGoogleReviews(payload);
+          });
+        } else {
+          toggleWrap.innerHTML = '';
+        }
+
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+          lucide.createIcons({ root: grid });
+        }
+      }
+
+      fetch('data/google-reviews.json')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(staticData) {
+          if (staticData && Array.isArray(staticData.reviews) && staticData.reviews.length) {
+            renderGoogleReviews(staticData);
+          }
+          if (window.VlsiCMS && typeof window.VlsiCMS.load === 'function') {
+            return window.VlsiCMS.load('google_reviews').then(function(cloudData) {
+              if (cloudData && Array.isArray(cloudData.reviews) && cloudData.reviews.length) {
+                renderGoogleReviews(cloudData);
+              }
+            });
+          }
+        })
+        .catch(function() {
+          if (window.VlsiCMS && typeof window.VlsiCMS.load === 'function') {
+            window.VlsiCMS.load('google_reviews').then(renderGoogleReviews).catch(function() {});
+          }
+        });
     })();
   </script>
 
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>
 

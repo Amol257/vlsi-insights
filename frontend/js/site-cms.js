@@ -73,6 +73,7 @@
     showAnnouncementBar: true,
     showCountdown: true,
     showSnowEffect: true,
+    siteVibesEnabled: true,
     footerNote: 'Discount auto-applies on eligible training programs'
   };
 
@@ -327,6 +328,7 @@
     if (key === 'about_company') return clone(DEFAULT_ABOUT_COMPANY);
     if (key === 'blogs') return [];
     if (key === 'admin_emails') return [];
+    if (key === 'google_reviews') return { businessName: 'VLSI Insights', rating: 0, userRatingCount: 0, googleMapsUri: 'https://www.google.com/search?q=vlsi+insights+reviews#lrd=0x84de0b105d8aa553:0x5e516d39320f619a,1', reviews: [], syncedAt: null };
     return {};
   }
 

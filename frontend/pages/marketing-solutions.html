@@ -356,6 +356,7 @@
   <meta name="twitter:title" content="Marketing Solutions & Digital Growth | VLSI Insights">
   <meta name="twitter:description" content="Targeted digital marketing, brand positioning, and communication infrastructure for technical and semiconductor organizations.">
   <meta name="twitter:image" content="https://vlsiinsights.com/images/service-marketing.jpg">
+  <link rel="stylesheet" href="css/sale-promo.css">
 </head>
 <body>
 
@@ -1068,5 +1069,14 @@
       <button type="button" class="cookie-btn--decline" id="cookieDeclineBtn">Essential Only</button>
     </div>
   </div>
+  <script src="js/site-cms.js" defer></script>
+  <script src="js/sale-promo.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.VlsiPromo && typeof window.VlsiPromo.initSiteVibes === 'function') {
+        window.VlsiPromo.initSiteVibes();
+      }
+    });
+  </script>
 </body>
 </html>

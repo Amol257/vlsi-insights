@@ -10,6 +10,7 @@ const errorHandler = require('./middleware/errorHandler');
 const paymentRoutes = require('./routes/paymentRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const enrollmentRoutes = require('./routes/enrollmentRoutes');
+const reviewsRoutes = require('./routes/reviewsRoutes');
 
 const app = express();
 
@@ -64,6 +65,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/payments', paymentRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/enrollment', enrollmentRoutes);
+app.use('/api/reviews', reviewsRoutes);
 
 // Catch 404 for undefined routes
 app.use((req, res) => {

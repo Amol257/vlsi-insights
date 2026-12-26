@@ -704,29 +704,46 @@
 }
 
 /* ==========================================================================
-   SITE-WIDE SEASONAL AMBIENCE (Tied to active promo_sale theme)
+   SITE-WIDE SEASONAL AMBIENCE (Tied to active promo_sale theme & toggle)
+   Controlled by Admin -> Sale & Promo Popup -> "Enable Site-Wide Festive Vibes"
    ========================================================================== */
+body[data-vlsi-seasonal="christmas_newyear"]::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #9e2a2b 0%, #e5c166 50%, #9e2a2b 100%);
+  z-index: 1300;
+  pointer-events: none;
+}
+
 body[data-vlsi-seasonal="christmas_newyear"] .hero-section {
   background-image:
-    radial-gradient(ellipse 60% 50% at 88% 12%, rgba(229, 193, 102, 0.08) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 45% at 10% 85%, rgba(12, 34, 27, 0.045) 0%, transparent 70%);
+    radial-gradient(ellipse 60% 50% at 88% 12%, rgba(229, 193, 102, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 10% 85%, rgba(12, 34, 27, 0.08) 0%, transparent 70%);
 }
 
 body[data-vlsi-seasonal="christmas_newyear"] header,
 body[data-vlsi-seasonal="christmas_newyear"] .site-header,
 body[data-vlsi-seasonal="christmas_newyear"] nav.navbar {
-  border-bottom-color: rgba(229, 193, 102, 0.35);
+  border-bottom: 1px solid rgba(229, 193, 102, 0.45) !important;
+}
+
+body[data-vlsi-seasonal="christmas_newyear"] footer {
+  border-top: 2px solid rgba(229, 193, 102, 0.4);
 }
 
 .vlsi-hero-season-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   margin-bottom: 18px;
   background: #0c221b;
   color: #f5f7f6 !important;
-  border: 1px solid rgba(229, 193, 102, 0.35);
+  border: 1px solid rgba(229, 193, 102, 0.45);
   border-radius: 999px;
   font-family: var(--font-body, 'Inter', sans-serif);
   font-size: 0.78rem;
@@ -745,10 +762,11 @@ body[data-vlsi-seasonal="christmas_newyear"] nav.navbar {
 }
 
 .vlsi-hero-season-pill__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   background: #e5c166;
+  box-shadow: 0 0 0 2px rgba(158, 42, 43, 0.55);
   flex-shrink: 0;
 }
 
@@ -760,43 +778,103 @@ body[data-vlsi-seasonal="christmas_newyear"] nav.navbar {
   font-size: 0.74rem;
 }
 
-/* Fixed ambient snowfall layer — subtle outer-margin drift, never blocks clicks */
+.vlsi-footer-season-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #0c221b;
+  border: 1px solid rgba(229, 193, 102, 0.35);
+  color: #f3dfb0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  margin-top: 10px;
+}
+
+.vlsi-footer-season-note svg {
+  width: 14px;
+  height: 14px;
+  color: #e5c166;
+  flex-shrink: 0;
+}
+
+/* Fixed ambient snowfall layer — crisp geometric flakes visible across light & dark surfaces */
 .vlsi-seasonal-snow {
   position: fixed;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 30;
-  mask-image: linear-gradient(90deg, black 0%, rgba(0, 0, 0, 0.25) 22%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.25) 78%, black 100%);
-  -webkit-mask-image: linear-gradient(90deg, black 0%, rgba(0, 0, 0, 0.25) 22%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.25) 78%, black 100%);
+  z-index: 60;
+  mask-image: linear-gradient(90deg, black 0%, rgba(0, 0, 0, 0.55) 20%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.55) 80%, black 100%);
+  -webkit-mask-image: linear-gradient(90deg, black 0%, rgba(0, 0, 0, 0.55) 20%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.55) 80%, black 100%);
 }
 
 .vlsi-seasonal-flake {
   position: fixed;
-  top: -12px;
-  border-radius: 999px;
-  background: rgba(12, 34, 27, 0.22);
-  box-shadow: 0 0 0 1px rgba(229, 193, 102, 0.18);
+  top: -22px;
+  color: #2d6a4f;
+  opacity: 0.45;
   animation: vlsiSiteSnowFall linear infinite;
   will-change: transform, opacity;
 }
 
+.vlsi-seasonal-flake--gold {
+  color: #c89426;
+  opacity: 0.52;
+}
+
+.vlsi-seasonal-flake--crimson {
+  color: #9e2a2b;
+  opacity: 0.38;
+}
+
+.vlsi-seasonal-flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Corner Holiday Sprig watermark (fixed bottom-left, subtle, non-interactive) */
+.vlsi-site-corner-sprig {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  z-index: 55;
+  opacity: 0.72;
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 768px) {
+  .vlsi-site-corner-sprig {
+    width: 64px;
+    height: 64px;
+    opacity: 0.55;
+  }
+}
+
 @keyframes vlsiSiteSnowFall {
   0% {
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -16px, 0) rotate(0deg);
     opacity: 0;
   }
-  12% { opacity: 0.75; }
-  88% { opacity: 0.6; }
+  10% { opacity: 0.55; }
+  88% { opacity: 0.45; }
   100% {
-    transform: translate3d(28px, 105vh, 0);
+    transform: translate3d(34px, 106vh, 0) rotate(120deg);
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vlsi-promo-flake,
-  .vlsi-seasonal-snow {
+  .vlsi-seasonal-snow,
+  .vlsi-site-corner-sprig {
     animation: none !important;
     display: none !important;
   }

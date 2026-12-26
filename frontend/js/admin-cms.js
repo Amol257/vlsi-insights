@@ -578,6 +578,7 @@
     setVal('promoDelaySec', p.popupDelaySeconds != null ? p.popupDelaySeconds : 1.5);
     setVal('promoFrequency', p.frequency || 'session');
     setVal('promoFooterNote', p.footerNote || '');
+    setChk('promoSiteVibes', p.siteVibesEnabled !== false);
     setChk('promoShowBar', p.showAnnouncementBar !== false);
     setChk('promoShowCountdown', p.showCountdown !== false);
     setChk('promoShowSnow', p.showSnowEffect !== false);
@@ -618,6 +619,7 @@
       popupDelaySeconds: Math.max(0, Number((document.getElementById('promoDelaySec') || {}).value) || 0),
       frequency: (document.getElementById('promoFrequency') || {}).value || 'session',
       footerNote: ((document.getElementById('promoFooterNote') || {}).value || '').trim(),
+      siteVibesEnabled: !!(document.getElementById('promoSiteVibes') && document.getElementById('promoSiteVibes').checked),
       showAnnouncementBar: !!(document.getElementById('promoShowBar') && document.getElementById('promoShowBar').checked),
       showCountdown: !!(document.getElementById('promoShowCountdown') && document.getElementById('promoShowCountdown').checked),
       showSnowEffect: !!(document.getElementById('promoShowSnow') && document.getElementById('promoShowSnow').checked)
